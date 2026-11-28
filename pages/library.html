@@ -259,7 +259,7 @@
   .sort-btn .arrow { font-size: 0.7em; opacity: 0; transition: opacity 0.15s; }
   .sort-btn.active .arrow { opacity: 1; }
 
-  .right-controls { display: flex; align-items: center; gap: 8px; position: relative; }
+  .right-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; position: relative; }
 
 
   .dropdown-wrap { position: relative; }
@@ -376,6 +376,130 @@
     border: 1px solid var(--hub-border);
   }
 
+  /* ---------- PDF Optimizer dropdown & toast ---------- */
+  .dropdown-panel.pdf-opt-panel {
+    min-width: 260px;
+    max-width: min(320px, calc(100vw - 24px));
+  }
+  .pdf-opt-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 8px;
+    font-size: 0.74rem;
+    line-height: 1.35;
+    color: var(--hub-text);
+    cursor: pointer;
+  }
+  .pdf-opt-toggle input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    margin-top: 2px;
+    flex: none;
+    cursor: pointer;
+    accent-color: var(--hub-accent);
+  }
+  .pdf-opt-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pdf-opt-primary-btn,
+  .pdf-opt-secondary-btn {
+    width: 100%;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .pdf-opt-primary-btn {
+    background: var(--hub-accent);
+    color: #fff;
+    border: 1px solid var(--hub-accent);
+  }
+  html[data-shelf="darkshelf"] .pdf-opt-primary-btn,
+  html[data-shelf="codex"] .pdf-opt-primary-btn,
+  html[data-shelf="litcircle"] .pdf-opt-primary-btn {
+    color: var(--hub-bg);
+  }
+  .pdf-opt-primary-btn:hover:not(:disabled) { opacity: 0.9; }
+  .pdf-opt-secondary-btn {
+    background: var(--hub-bg);
+    color: var(--hub-text);
+    border: 1px solid var(--hub-border);
+  }
+  .pdf-opt-secondary-btn:hover:not(:disabled) {
+    border-color: var(--hub-accent);
+    color: var(--hub-accent);
+  }
+  .pdf-opt-primary-btn:disabled,
+  .pdf-opt-secondary-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  .pdf-opt-progress {
+    display: none;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--hub-border);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .pdf-opt-progress.show { display: block; }
+  .pdf-opt-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--hub-accent);
+    transition: width 0.18s ease;
+  }
+  .pdf-opt-status {
+    display: none;
+    margin-top: 8px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    background: var(--hub-bg);
+    border: 1px solid var(--hub-border);
+    font-size: 0.71rem;
+    line-height: 1.45;
+    color: var(--hub-text);
+    word-break: break-word;
+  }
+  .pdf-opt-status.show { display: block; }
+  .pdf-opt-status.is-ok { border-color: #2f8f6f; }
+  .pdf-opt-status.is-warn { border-color: #d4a72c; }
+  .pdf-opt-toast {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 1200;
+    max-width: min(340px, calc(100vw - 28px));
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--hub-surface);
+    color: var(--hub-text);
+    border: 1px solid var(--hub-border);
+    border-left: 3px solid #2f8f6f;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    font-size: 0.76rem;
+    line-height: 1.35;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .pdf-opt-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (max-width: 600px) {
+    .controls-row { padding: 6px 10px; gap: 6px; }
+    .right-controls { width: 100%; gap: 6px; }
+    .hub-btn, .hub-checkbox { padding: 5px 8px; font-size: 0.74rem; }
+  }
+
   /* ---------- Shelf viewport ---------- */
   #shelf-frame-wrap { flex: 1; display: flex; }
   #shelf-frame { flex: 1; width: 100%; border: 0; display: block; background: #fff; }
@@ -428,6 +552,33 @@
         </select>
       </label>
       <div class="dropdown-wrap">
+        <button class="hub-btn" id="pdfOptBtn" title="Compression PDF sans perte (qualité Adobe)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+          <span id="pdfOptBtnLabel">PDF Optimiseur</span> ▾
+        </button>
+        <div class="dropdown-panel pdf-opt-panel" id="pdfOptPanel">
+          <h4 id="pdfOptPanelTitle">Optimiseur PDF (qualité Adobe)</h4>
+          <label for="pdfOptPresetSel" class="manual-hint" id="pdfOptModeLabel" style="display:block;margin-top:0;margin-bottom:4px;font-weight:600;color:var(--hub-text);">Mode de compression</label>
+          <select class="hub-select" id="pdfOptPresetSel">
+            <option value="lossless" id="pdfOptPresetLossless">100 % Sans Perte (Structure Adobe)</option>
+            <option value="visually-lossless" id="pdfOptPresetHybrid">Hybride (Images optimisées, texte intact)</option>
+          </select>
+          <div class="manual-hint" id="pdfOptPresetHint"></div>
+          <label class="pdf-opt-toggle">
+            <input type="checkbox" id="pdfOptAutoChk">
+            <span id="pdfOptAutoLabel">Optimiser automatiquement les PDF à l'import</span>
+          </label>
+          <hr class="dropdown-divider">
+          <div class="pdf-opt-actions">
+            <button type="button" class="pdf-opt-primary-btn" id="pdfOptBatchBtn">Optimiser la bibliothèque locale</button>
+            <button type="button" class="pdf-opt-secondary-btn" id="pdfOptQuickBtn">Compresser &amp; télécharger un PDF…</button>
+            <input type="file" id="pdfOptFileInp" accept="application/pdf,.pdf" style="display:none;">
+          </div>
+          <div class="pdf-opt-progress" id="pdfOptProgress"><div class="pdf-opt-progress-bar" id="pdfOptProgressBar"></div></div>
+          <div class="pdf-opt-status" id="pdfOptStatus" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="dropdown-wrap">
         <button class="hub-btn" id="aiSortBtn">🤖 <span id="aiSortBtnLabel">AI Sorting</span> ▾</button>
         <div class="dropdown-panel" id="aiSortPanel">
           <h4 id="aiSortPanelTitle">AI Sorting</h4>
@@ -469,7 +620,11 @@
   <iframe id="shelf-frame" title="Vitrine active" src="../shelves/classique.html"></iframe>
 </div>
 
+<div id="pdfOptToast" class="pdf-opt-toast" role="status" aria-live="polite"></div>
+
+<script src="../lib/pdf/v1/pdf-lib.min.js"></script>
 <script src="../js/core/osiris-core.js"></script>
+<script src="../js/core/osiris-pdf-optimizer.js"></script>
 <script>
   var SHELVES = {
     classique: { file: '../shelves/classique.html', label: 'Classic' },
@@ -563,7 +718,40 @@
       manualGetFreeKey: function (provider) { return 'Obtenir une clé ' + provider + ' gratuite ?'; },
       manualEncryptionHint: 'Les clés sont chiffrées dans ce navigateur (AES-GCM, clé non extractible) et ne quittent jamais cet appareil — indépendant du coffre-fort Portfolio ci-dessus.',
       manualClearBtn: 'Effacer toutes les clés manuelles',
-      manualClearConfirm: 'Effacer la clé saisie manuellement pour tous les fournisseurs ? Cette action est irréversible.'
+      manualClearConfirm: 'Effacer la clé saisie manuellement pour tous les fournisseurs ? Cette action est irréversible.',
+
+      pdfOptBtnLabel: 'PDF Optimiseur',
+      pdfOptBtnTitle: 'Compression PDF sans perte (qualité Adobe)',
+      pdfOptPanelTitle: 'Optimiseur PDF (qualité Adobe)',
+      pdfOptModeLabel: 'Mode de compression',
+      pdfOptPresetLossless: '100 % Sans Perte (Structure Adobe)',
+      pdfOptPresetHybrid: 'Hybride (Images optimisées, texte intact)',
+      pdfOptHintLossless: 'Recompresse les flux, fusionne les doublons SHA-256, supprime les métadonnées parasites et packe les objets (PDF 1.5+). Qualité visuelle et texte 100 % identiques.',
+      pdfOptHintHybrid: 'Applique toutes les passes sans perte + réencode uniquement les photos matricielles surdimensionnées. Le texte, les polices et les vecteurs restent 100 % intacts.',
+      pdfOptAutoLabel: 'Optimiser automatiquement les PDF à l\'import',
+      pdfOptBatchBtn: 'Optimiser la bibliothèque locale',
+      pdfOptQuickBtn: 'Compresser & télécharger un PDF…',
+      pdfOptUnavailable: 'Moteur d\'optimisation indisponible.',
+      pdfOptNoStored: 'Aucun fichier PDF local enregistré dans IndexedDB.',
+      pdfOptWorking: function (i, n, label) { return 'Analyse ' + i + '/' + n + ' : ' + label + '…'; },
+      pdfOptWorkingSingle: function (name) { return 'Optimisation de ' + name + '…'; },
+      pdfOptBatchDone: function (optCount, totalCount, savedStr, pct) {
+        return optCount > 0
+          ? optCount + '/' + totalCount + ' PDF optimisé(s) — ' + savedStr + ' économisés (−' + pct + ' %).'
+          : totalCount + ' PDF vérifié(s) — déjà à taille minimale.';
+      },
+      pdfOptSingleSaved: function (orig, opt, saved, pct, details) {
+        return orig + ' → ' + opt + ' (−' + saved + ', −' + pct + ' %)' + (details ? ' • ' + details : '');
+      },
+      pdfOptSingleAlreadyMin: function (orig) { return 'Déjà optimal (' + orig + ') — original conservé sans modification.'; },
+      pdfOptSingleSkipped: function (reason) {
+        return reason === 'encrypted' ? 'PDF chiffré/protégé — ignoré par sécurité.' : 'Fichier non optimisable — original conservé.';
+      },
+      pdfOptAutoToast: function (orig, opt, pct) { return 'PDF optimisé : ' + orig + ' → ' + opt + ' (−' + pct + ' %)'; },
+      pdfOptDetailStreams: function (n) { return n + ' flux'; },
+      pdfOptDetailImages: function (n) { return n + ' image(s)'; },
+      pdfOptDetailDups: function (n) { return n + ' doublon(s)'; },
+      pdfOptDetailOrphans: function (n) { return n + ' orphelin(s)'; }
     },
     DE: {
       fontTitle: 'Schriftart wechseln (zufällig)',
@@ -623,7 +811,40 @@
       manualGetFreeKey: function (provider) { return 'Kostenlosen ' + provider + '-Schlüssel holen ?'; },
       manualEncryptionHint: 'Schlüssel werden in diesem Browser verschlüsselt (AES-GCM, nicht extrahierbarer Schlüssel) und verlassen dieses Gerät nie — unabhängig vom Portfolio-Tresor oben.',
       manualClearBtn: 'Alle manuellen Schlüssel löschen',
-      manualClearConfirm: 'Den manuell eingegebenen Schlüssel für alle Anbieter löschen? Dies kann nicht rückgängig gemacht werden.'
+      manualClearConfirm: 'Den manuell eingegebenen Schlüssel für alle Anbieter löschen? Dies kann nicht rückgängig gemacht werden.',
+
+      pdfOptBtnLabel: 'PDF-Optimierer',
+      pdfOptBtnTitle: 'Verlustfreie PDF-Komprimierung (Adobe-Qualität)',
+      pdfOptPanelTitle: 'PDF-Optimierer (Adobe-Qualität)',
+      pdfOptModeLabel: 'Komprimierungsmodus',
+      pdfOptPresetLossless: '100 % Verlustfrei (Adobe-Struktur)',
+      pdfOptPresetHybrid: 'Hybrid (Bilder optimiert, Text intakt)',
+      pdfOptHintLossless: 'Rekomprimiert Datenströme, dedupliziert via SHA-256, entfernt Ballast-Metadaten und packt Objekte (PDF 1.5+). Text und Bildqualität bleiben 100 % identisch.',
+      pdfOptHintHybrid: 'Führt alle verlustfreien Schritte aus + optimiert nur übergroße Rasterbilder. Text, Schriftarten und Vektoren bleiben 100 % verlustfrei.',
+      pdfOptAutoLabel: 'Importierte PDFs automatisch optimieren',
+      pdfOptBatchBtn: 'Lokale Bibliothek optimieren',
+      pdfOptQuickBtn: 'PDF komprimieren & herunterladen…',
+      pdfOptUnavailable: 'PDF-Optimierer nicht verfügbar.',
+      pdfOptNoStored: 'Keine lokal gespeicherten PDFs in IndexedDB gefunden.',
+      pdfOptWorking: function (i, n, label) { return 'Verarbeite ' + i + '/' + n + ': ' + label + '…'; },
+      pdfOptWorkingSingle: function (name) { return 'Optimiere ' + name + '…'; },
+      pdfOptBatchDone: function (optCount, totalCount, savedStr, pct) {
+        return optCount > 0
+          ? optCount + '/' + totalCount + ' PDF(s) optimiert — ' + savedStr + ' gespart (−' + pct + ' %).'
+          : totalCount + ' PDF(s) geprüft — bereits optimal.';
+      },
+      pdfOptSingleSaved: function (orig, opt, saved, pct, details) {
+        return orig + ' → ' + opt + ' (−' + saved + ', −' + pct + ' %)' + (details ? ' • ' + details : '');
+      },
+      pdfOptSingleAlreadyMin: function (orig) { return 'Bereits optimal (' + orig + ') — Original unverändert.'; },
+      pdfOptSingleSkipped: function (reason) {
+        return reason === 'encrypted' ? 'Verschlüsseltes PDF — sicher übersprungen.' : 'Datei nicht optimierbar — Original beibehalten.';
+      },
+      pdfOptAutoToast: function (orig, opt, pct) { return 'PDF optimiert: ' + orig + ' → ' + opt + ' (−' + pct + ' %)'; },
+      pdfOptDetailStreams: function (n) { return n + ' Ströme'; },
+      pdfOptDetailImages: function (n) { return n + ' Bild(er)'; },
+      pdfOptDetailDups: function (n) { return n + ' Duplikat(e)'; },
+      pdfOptDetailOrphans: function (n) { return n + ' verwaiste Obj.'; }
     }
   };
 
@@ -854,6 +1075,10 @@
     if (e.data.type === 'osirisReaderClose') {
       switchShelf(preReaderShelf || appState.shelf);
     }
+
+    if (e.data.type === 'osirisPdfAutoOptimized' && e.data.payload) {
+      handlePdfAutoOptimized(e.data.payload);
+    }
   });
 
   /* ---------- API-Keys dropdown + Vault bridge ---------- */
@@ -915,16 +1140,27 @@
     });
   }
 
+  function closeOtherDropdowns(exceptPanel) {
+    document.querySelectorAll('.dropdown-panel.open').forEach(function (p) {
+      if (p !== exceptPanel) p.classList.remove('open');
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeOtherDropdowns(null);
+  });
+
   function initApiKeysDropdown() {
     var btn = document.getElementById('apiKeysBtn');
     var panel = document.getElementById('apiKeysPanel');
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
+      closeOtherDropdowns(panel);
       panel.classList.toggle('open');
       if (panel.classList.contains('open')) positionDropdown(panel);
     });
     document.addEventListener('click', function (e) {
-      if (!panel.contains(e.target) && e.target !== btn) panel.classList.remove('open');
+      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.classList.remove('open');
     });
   }
 
@@ -953,11 +1189,12 @@
 
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
+      closeOtherDropdowns(panel);
       panel.classList.toggle('open');
       if (panel.classList.contains('open')) positionDropdown(panel);
     });
     document.addEventListener('click', function (e) {
-      if (!panel.contains(e.target) && e.target !== btn) panel.classList.remove('open');
+      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.classList.remove('open');
     });
 
     runBtn.addEventListener('click', function () {
@@ -1153,6 +1390,279 @@
     });
   }
 
+  /* ---------- Offline Adobe-Grade PDF Optimizer ---------- */
+
+  var pdfOptToastTimer = null;
+
+  function showPdfOptToast(message) {
+    var toast = document.getElementById('pdfOptToast');
+    if (!toast || !message) return;
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(pdfOptToastTimer);
+    pdfOptToastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 4500);
+  }
+
+  function setPdfOptStatus(message, tone) {
+    var box = document.getElementById('pdfOptStatus');
+    if (!box) return;
+    box.classList.remove('show', 'is-ok', 'is-warn');
+    if (!message) {
+      box.textContent = '';
+      return;
+    }
+    box.textContent = message;
+    box.classList.add('show');
+    if (tone === 'ok') box.classList.add('is-ok');
+    else if (tone === 'warn') box.classList.add('is-warn');
+  }
+
+  function setPdfOptProgress(pct) {
+    var wrap = document.getElementById('pdfOptProgress');
+    var bar = document.getElementById('pdfOptProgressBar');
+    if (!wrap || !bar) return;
+    if (pct === null || pct === undefined) {
+      wrap.classList.remove('show');
+      bar.style.width = '0%';
+      return;
+    }
+    wrap.classList.add('show');
+    bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+
+  function formatPdfOptDetails(stats, t) {
+    if (!stats) return '';
+    var parts = [];
+    if (stats.streamsOptimized > 0) parts.push(t.pdfOptDetailStreams(stats.streamsOptimized));
+    if (stats.imagesOptimized > 0) parts.push(t.pdfOptDetailImages(stats.imagesOptimized));
+    if (stats.duplicatesMerged > 0) parts.push(t.pdfOptDetailDups(stats.duplicatesMerged));
+    if (stats.orphansRemoved > 0) parts.push(t.pdfOptDetailOrphans(stats.orphansRemoved));
+    return parts.join(', ');
+  }
+
+  function refreshPdfOptPresetHint() {
+    var sel = document.getElementById('pdfOptPresetSel');
+    var hint = document.getElementById('pdfOptPresetHint');
+    if (!sel || !hint) return;
+    var t = I18N[appState.lang];
+    hint.textContent = sel.value === 'visually-lossless' ? t.pdfOptHintHybrid : t.pdfOptHintLossless;
+  }
+
+  function handlePdfAutoOptimized(detail) {
+    var opt = window.OsirisPdfOptimizer;
+    if (!opt || !detail || !(detail.savedBytes > 0)) return;
+    var t = I18N[appState.lang];
+    var origStr = opt.formatBytes(detail.originalBytes, appState.lang);
+    var optStr = opt.formatBytes(detail.optimizedBytes, appState.lang);
+    var savedStr = opt.formatBytes(detail.savedBytes, appState.lang);
+    var details = formatPdfOptDetails(detail.stats, t);
+    setPdfOptStatus(t.pdfOptSingleSaved(origStr, optStr, savedStr, detail.savedPct, details), 'ok');
+    showPdfOptToast(t.pdfOptAutoToast(origStr, optStr, detail.savedPct));
+    refreshMountedShelfLibrary();
+  }
+
+  window.addEventListener('osirisPdfAutoOptimized', function (ev) {
+    if (ev && ev.detail) handlePdfAutoOptimized(ev.detail);
+  });
+
+  function isPdfBlobQuick(blob) {
+    if (!blob) return Promise.resolve(false);
+    if (blob.type === 'application/pdf' || /\.pdf$/i.test(blob.name || '')) return Promise.resolve(true);
+    if (typeof blob.slice !== 'function' || blob.size < 8) return Promise.resolve(false);
+    return blob.slice(0, 5).arrayBuffer().then(function (ab) {
+      var u = new Uint8Array(ab);
+      return u[0] === 0x25 && u[1] === 0x50 && u[2] === 0x44 && u[3] === 0x46;
+    }).catch(function () { return false; });
+  }
+
+  function initPdfOptimizer() {
+    var btn = document.getElementById('pdfOptBtn');
+    var panel = document.getElementById('pdfOptPanel');
+    var presetSel = document.getElementById('pdfOptPresetSel');
+    var autoChk = document.getElementById('pdfOptAutoChk');
+    var batchBtn = document.getElementById('pdfOptBatchBtn');
+    var quickBtn = document.getElementById('pdfOptQuickBtn');
+    var fileInp = document.getElementById('pdfOptFileInp');
+    var opt = window.OsirisPdfOptimizer;
+    var busy = false;
+
+    if (opt) {
+      var prefs = opt.loadPrefs();
+      presetSel.value = prefs.preset;
+      autoChk.checked = prefs.autoOptimize;
+    }
+    refreshPdfOptPresetHint();
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeOtherDropdowns(panel);
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) positionDropdown(panel);
+    });
+    document.addEventListener('click', function (e) {
+      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.classList.remove('open');
+    });
+
+    presetSel.addEventListener('change', function () {
+      if (opt) opt.savePrefs({ preset: presetSel.value });
+      refreshPdfOptPresetHint();
+    });
+
+    autoChk.addEventListener('change', function () {
+      if (opt) opt.savePrefs({ autoOptimize: autoChk.checked });
+    });
+
+    function setBusy(state) {
+      busy = state;
+      batchBtn.disabled = state;
+      quickBtn.disabled = state;
+      presetSel.disabled = state;
+    }
+
+    batchBtn.addEventListener('click', async function () {
+      var t = I18N[appState.lang];
+      if (busy) return;
+      if (!opt || !core || typeof core.listFileBlobKeys !== 'function') {
+        setPdfOptStatus(t.pdfOptUnavailable, 'warn');
+        return;
+      }
+      setBusy(true);
+      setPdfOptProgress(4);
+      try {
+        var keys = await core.listFileBlobKeys();
+        if (!keys || !keys.length) {
+          setPdfOptProgress(null);
+          setPdfOptStatus(t.pdfOptNoStored, 'warn');
+          return;
+        }
+        var library = core.loadLibrary();
+        var bookById = {};
+        library.forEach(function (b) { if (b && b.id) bookById[b.id] = b; });
+
+        var preset = presetSel.value;
+        var pdfTotal = 0;
+        var optimizedCount = 0;
+        var totalOrig = 0;
+        var totalSaved = 0;
+        var libDirty = false;
+
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          var blob = await core.getFileBlob(key);
+          var isPdf = await isPdfBlobQuick(blob);
+          if (!isPdf) continue;
+
+          pdfTotal++;
+          var book = bookById[key];
+          var label = (book && book.title) || (blob && blob.name) || key;
+          setPdfOptStatus(t.pdfOptWorking(i + 1, keys.length, label), '');
+          setPdfOptProgress(Math.round(((i + 0.2) / keys.length) * 100));
+
+          var res = await opt.optimizePdfBlob(blob, { preset: preset });
+          totalOrig += res.originalBytes || 0;
+          if (res && !res.skipped && !res.keptOriginal && res.savedBytes > 0 && res.blob) {
+            var ok = await core.saveFileBlob(key, res.blob, { skipOptimize: true });
+            if (ok) {
+              optimizedCount++;
+              totalSaved += res.savedBytes;
+              if (book) {
+                book.fileMeta = Object.assign({}, book.fileMeta || {}, { size: res.optimizedBytes });
+                if (typeof book.fileSize === 'number') book.fileSize = res.optimizedBytes;
+                book.pdfOptimized = { preset: preset, savedBytes: res.savedBytes, savedPct: res.savedPct, at: Date.now() };
+                libDirty = true;
+              }
+            }
+          }
+          setPdfOptProgress(Math.round(((i + 1) / keys.length) * 100));
+        }
+
+        if (pdfTotal === 0) {
+          setPdfOptStatus(t.pdfOptNoStored, 'warn');
+        } else {
+          if (libDirty) {
+            core.saveLibrary(library);
+            refreshMountedShelfLibrary();
+            if (appState.sort.key === 'size') pushSort();
+          }
+          var pct = totalOrig > 0 ? +((totalSaved / totalOrig) * 100).toFixed(1) : 0;
+          setPdfOptStatus(
+            t.pdfOptBatchDone(optimizedCount, pdfTotal, opt.formatBytes(totalSaved, appState.lang), pct),
+            optimizedCount > 0 ? 'ok' : ''
+          );
+        }
+      } catch (_) {
+        setPdfOptStatus(t.pdfOptSingleSkipped('error'), 'warn');
+      } finally {
+        setTimeout(function () { setPdfOptProgress(null); }, 400);
+        setBusy(false);
+      }
+    });
+
+    quickBtn.addEventListener('click', function () {
+      if (busy) return;
+      fileInp.value = '';
+      fileInp.click();
+    });
+
+    fileInp.addEventListener('change', async function () {
+      var file = fileInp.files && fileInp.files[0];
+      fileInp.value = '';
+      if (!file || busy) return;
+      var t = I18N[appState.lang];
+      if (!opt) {
+        setPdfOptStatus(t.pdfOptUnavailable, 'warn');
+        return;
+      }
+      setBusy(true);
+      setPdfOptProgress(8);
+      setPdfOptStatus(t.pdfOptWorkingSingle(file.name), '');
+      try {
+        var preset = presetSel.value;
+        var res = await opt.optimizePdfBlob(file, {
+          preset: preset,
+          onProgress: function (stage, idx, total) {
+            var base = stage === 'bloat' ? 12 : stage === 'streams' ? 20 : stage === 'images' ? 55 : stage === 'dedupe' ? 80 : stage === 'gc' ? 88 : 94;
+            var span = stage === 'streams' ? 32 : stage === 'images' ? 22 : 5;
+            var frac = total > 0 ? idx / total : 0;
+            setPdfOptProgress(Math.round(base + span * frac));
+          }
+        });
+        setPdfOptProgress(100);
+
+        if (res.skipped) {
+          setPdfOptStatus(t.pdfOptSingleSkipped(res.reason), 'warn');
+          return;
+        }
+        if (res.keptOriginal || !(res.savedBytes > 0)) {
+          setPdfOptStatus(t.pdfOptSingleAlreadyMin(opt.formatBytes(res.originalBytes, appState.lang)), '');
+          return;
+        }
+        var origStr = opt.formatBytes(res.originalBytes, appState.lang);
+        var optStr = opt.formatBytes(res.optimizedBytes, appState.lang);
+        var savedStr = opt.formatBytes(res.savedBytes, appState.lang);
+        var details = formatPdfOptDetails(res.stats, t);
+        setPdfOptStatus(t.pdfOptSingleSaved(origStr, optStr, savedStr, res.savedPct, details), 'ok');
+
+        var dlName = file.name.replace(/\.pdf$/i, '') + '_optimized.pdf';
+        var dlUrl = URL.createObjectURL(res.blob);
+        var a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = dlName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(dlUrl); }, 15000);
+      } catch (_) {
+        setPdfOptStatus(t.pdfOptSingleSkipped('error'), 'warn');
+      } finally {
+        setTimeout(function () { setPdfOptProgress(null); }, 400);
+        setBusy(false);
+      }
+    });
+  }
+
   function randomFont() {
     var pool = FONT_POOL.filter(function (f) { return f !== appState.font; });
     var pick = pool[Math.floor(Math.random() * pool.length)];
@@ -1223,6 +1733,17 @@
     document.getElementById('manualClearBtn').textContent = t.manualClearBtn;
     document.getElementById('manualKeyToggle').title = t.manualKeyToggleGeneric;
 
+    document.getElementById('pdfOptBtnLabel').textContent = t.pdfOptBtnLabel;
+    document.getElementById('pdfOptBtn').title = t.pdfOptBtnTitle;
+    document.getElementById('pdfOptPanelTitle').textContent = t.pdfOptPanelTitle;
+    document.getElementById('pdfOptModeLabel').textContent = t.pdfOptModeLabel;
+    document.getElementById('pdfOptPresetLossless').textContent = t.pdfOptPresetLossless;
+    document.getElementById('pdfOptPresetHybrid').textContent = t.pdfOptPresetHybrid;
+    document.getElementById('pdfOptAutoLabel').textContent = t.pdfOptAutoLabel;
+    document.getElementById('pdfOptBatchBtn').textContent = t.pdfOptBatchBtn;
+    document.getElementById('pdfOptQuickBtn').textContent = t.pdfOptQuickBtn;
+    if (typeof refreshPdfOptPresetHint === 'function') refreshPdfOptPresetHint();
+
     if (typeof renderVaultStatus === 'function') renderVaultStatus(vaultState.count, vaultState.ids);
     if (typeof refreshManualProviderUI === 'function' && manualState.provider) refreshManualProviderUI();
   }
@@ -1241,6 +1762,7 @@
     renderSortRow();
     document.getElementById('shelf-frame').src = SHELVES[appState.shelf].file;
     attachShelfListener();
+    initPdfOptimizer();
     initApiKeysDropdown();
     initAiSorting();
     initVaultBridge();

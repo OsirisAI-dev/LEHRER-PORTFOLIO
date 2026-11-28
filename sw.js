@@ -18,7 +18,7 @@
  * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
  */
 
-const CACHE_VERSION = 'v41';
+const CACHE_VERSION = 'v42';
 const CACHE_NAME    = `osiris-pwa-${CACHE_VERSION}`;
 
 const AI_HOSTNAMES = [
@@ -80,6 +80,7 @@ const PRECACHE_URLS = [
   './js/core/portfolio-ocr.js',
   './js/core/cahier-sync.js',
   './js/core/osiris-core.js',
+  './js/core/osiris-pdf-optimizer.js',
   './js/core/osiris-educore.js',
   './js/core/class-roster.js',
   './js/core/epub-pdf-extractor.js',

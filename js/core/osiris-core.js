@@ -387,7 +387,20 @@
   }
 
 
-  function saveFileBlob(bookId, blob) {
+  function _getPdfOptimizer() {
+    if (global.OsirisPdfOptimizer && typeof global.OsirisPdfOptimizer.optimizePdfBlob === "function") {
+      return global.OsirisPdfOptimizer;
+    }
+    try {
+      if (global.parent && global.parent !== global && global.parent.OsirisPdfOptimizer &&
+          typeof global.parent.OsirisPdfOptimizer.optimizePdfBlob === "function") {
+        return global.parent.OsirisPdfOptimizer;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function _putFileBlobRaw(bookId, blob) {
     return _openHandleDb().then(function (db) {
       return new Promise(function (resolve, reject) {
         var tx = db.transaction(BLOB_STORE, "readwrite");
@@ -396,6 +409,89 @@
         tx.onerror = function () { reject(tx.error); };
       });
     }).catch(function () { return false; });
+  }
+
+  function _updateBookSizeMeta(bookId, newSize, optMeta) {
+    try {
+      var lib = loadLibrary();
+      var changed = false;
+      for (var i = 0; i < lib.length; i++) {
+        if (lib[i] && lib[i].id === bookId) {
+          lib[i].fileMeta = Object.assign({}, lib[i].fileMeta || {}, { size: newSize });
+          if (typeof lib[i].fileSize === "number") lib[i].fileSize = newSize;
+          if (optMeta) lib[i].pdfOptimized = optMeta;
+          changed = true;
+          break;
+        }
+      }
+      if (changed) saveLibrary(lib);
+    } catch (_) {}
+  }
+
+  function _notifyPdfOptimized(detail) {
+    try {
+      if (typeof global.CustomEvent === "function") {
+        global.dispatchEvent(new global.CustomEvent("osirisPdfAutoOptimized", { detail: detail }));
+      }
+    } catch (_) {}
+    try {
+      if (global.parent && global.parent !== global) {
+        var targetOrigin = (global.location && global.location.origin && global.location.origin !== "null")
+          ? global.location.origin : "*";
+        global.parent.postMessage({ type: "osirisPdfAutoOptimized", payload: detail }, targetOrigin);
+      }
+    } catch (_) {}
+  }
+
+  function saveFileBlob(bookId, blob, opts) {
+    return _putFileBlobRaw(bookId, blob).then(function (saved) {
+      if (!saved) return false;
+      var skip = !!(opts && opts.skipOptimize);
+      var isPdf = !!blob && (blob.type === "application/pdf" || /\.pdf$/i.test(blob.name || ""));
+      if (skip || !isPdf) return true;
+
+      var opt = _getPdfOptimizer();
+      if (!opt) return true;
+      var prefs = typeof opt.loadPrefs === "function" ? opt.loadPrefs() : { autoOptimize: true, preset: "lossless" };
+      if (!prefs.autoOptimize) return true;
+
+      return opt.optimizePdfBlob(blob, { preset: prefs.preset }).then(function (res) {
+        if (res && !res.skipped && !res.keptOriginal && res.savedBytes > 0 && res.blob) {
+          return _putFileBlobRaw(bookId, res.blob).then(function (ok) {
+            if (ok) {
+              _updateBookSizeMeta(bookId, res.optimizedBytes, {
+                preset: prefs.preset,
+                savedBytes: res.savedBytes,
+                savedPct: res.savedPct,
+                at: Date.now()
+              });
+              _notifyPdfOptimized({
+                bookId: bookId,
+                preset: prefs.preset,
+                originalBytes: res.originalBytes,
+                optimizedBytes: res.optimizedBytes,
+                savedBytes: res.savedBytes,
+                savedPct: res.savedPct,
+                stats: res.stats || null
+              });
+            }
+            return true;
+          });
+        }
+        return true;
+      }).catch(function () { return true; });
+    });
+  }
+
+  function listFileBlobKeys() {
+    return _openHandleDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(BLOB_STORE, "readonly");
+        var req = tx.objectStore(BLOB_STORE).getAllKeys();
+        req.onsuccess = function () { resolve(req.result || []); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }).catch(function () { return []; });
   }
 
   function getFileBlob(bookId) {
@@ -727,6 +823,7 @@
     openFileHandle: openFileHandle,
     saveFileBlob: saveFileBlob,
     getFileBlob: getFileBlob,
+    listFileBlobKeys: listFileBlobKeys,
     deleteFileBlob: deleteFileBlob,
     openFileBlob: openFileBlob,
     aiClassifyBatch: aiClassifyBatch
