@@ -1147,11 +1147,13 @@
       border-radius: 8px;
       padding: 8px;
       font-size: 12px;
+      min-width: 0;
     }
     .setup-eval-card .title { font-weight: 700; color: #1e293b; margin-bottom: 6px; }
     .setup-eval-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px; }
     .setup-eval-row input {
-      width: 44px;
+      width: 36px;
+      min-width: 0;
       text-align: center;
       font-family: var(--font-mono);
       font-weight: 700;
@@ -1707,69 +1709,73 @@
           <div class="form-grid-evals">
             <div class="setup-eval-card">
               <div class="title">Interro / Quiz</div>
-              <div class="setup-eval-row">
-                <span>Nb:</span>
+              <div class="setup-eval-row" title="Nb. (Nombre) indique le nombre d'évaluations réglementaires ou à faire.">
+                <span style="border-bottom:1px dotted #94a3b8;cursor:help;white-space:nowrap;">Nb.:</span>
                 <div style="display:flex;align-items:center;gap:2px;">
                   <button type="button" class="stepper-mini" onclick="stepSetupCount('init-quiz-count', -1)">-</button>
                   <input type="number" id="init-quiz-count" min="0" max="20" value="2" oninput="updateSetupColTotal()" />
                   <button type="button" class="stepper-mini" onclick="stepSetupCount('init-quiz-count', 1)">+</button>
                 </div>
               </div>
-              <div class="setup-eval-row">
-                <span>Val:</span>
+              <div class="setup-eval-row" title="Val. (Valeur) indique le poids d'une évaluation.">
+                <span style="border-bottom:1px dotted #94a3b8;cursor:help;white-space:nowrap;">Val.:</span>
                 <input type="number" id="init-quiz-val" step="0.25" min="0.25" value="0.5" />
               </div>
             </div>
 
             <div class="setup-eval-card">
               <div class="title">Test</div>
-              <div class="setup-eval-row">
-                <span>Nb:</span>
+              <div class="setup-eval-row" title="Nb. (Nombre) indique le nombre d'évaluations réglementaires ou à faire.">
+                <span style="border-bottom:1px dotted #94a3b8;cursor:help;white-space:nowrap;">Nb.:</span>
                 <div style="display:flex;align-items:center;gap:2px;">
                   <button type="button" class="stepper-mini" onclick="stepSetupCount('init-test-count', -1)">-</button>
                   <input type="number" id="init-test-count" min="0" max="20" value="2" oninput="updateSetupColTotal()" />
                   <button type="button" class="stepper-mini" onclick="stepSetupCount('init-test-count', 1)">+</button>
                 </div>
               </div>
-              <div class="setup-eval-row">
-                <span>Val:</span>
+              <div class="setup-eval-row" title="Val. (Valeur) indique le poids d'une évaluation.">
+                <span style="border-bottom:1px dotted #94a3b8;cursor:help;white-space:nowrap;">Val.:</span>
                 <input type="number" id="init-test-val" step="0.25" min="0.25" value="1" />
               </div>
             </div>
 
             <div class="setup-eval-card">
               <div class="title">Devoir</div>
-              <div class="setup-eval-row">
-                <span>Nb:</span>
+              <div class="setup-eval-row" title="Nb. (Nombre) indique le nombre d'évaluations réglementaires ou à faire.">
+                <span style="border-bottom:1px dotted #94a3b8;cursor:help;white-space:nowrap;">Nb.:</span>
                 <div style="display:flex;align-items:center;gap:2px;">
                   <button type="button" class="stepper-mini" onclick="stepSetupCount('init-devoir-count', -1)">-</button>
                   <input type="number" id="init-devoir-count" min="0" max="20" value="0" oninput="updateSetupColTotal()" />
                   <button type="button" class="stepper-mini" onclick="stepSetupCount('init-devoir-count', 1)">+</button>
                 </div>
               </div>
-              <div class="setup-eval-row">
-                <span>Val:</span>
+              <div class="setup-eval-row" title="Val. (Valeur) indique le poids d'une évaluation.">
+                <span style="border-bottom:1px dotted #94a3b8;cursor:help;white-space:nowrap;">Val.:</span>
                 <input type="number" id="init-devoir-val" step="0.25" min="0.25" value="2" />
               </div>
             </div>
 
             <div class="setup-eval-card">
               <div class="title">Oral</div>
-              <div class="setup-eval-row">
-                <span>Nb:</span>
+              <div class="setup-eval-row" title="Nb. (Nombre) indique le nombre d'évaluations réglementaires ou à faire.">
+                <span style="border-bottom:1px dotted #94a3b8;cursor:help;white-space:nowrap;">Nb.:</span>
                 <div style="display:flex;align-items:center;gap:2px;">
                   <button type="button" class="stepper-mini" onclick="stepSetupCount('init-oral-count', -1)">-</button>
                   <input type="number" id="init-oral-count" min="0" max="20" value="1" oninput="updateSetupColTotal()" />
                   <button type="button" class="stepper-mini" onclick="stepSetupCount('init-oral-count', 1)">+</button>
                 </div>
               </div>
-              <div class="setup-eval-row">
-                <span>Val:</span>
+              <div class="setup-eval-row" title="Val. (Valeur) indique le poids d'une évaluation.">
+                <span style="border-bottom:1px dotted #94a3b8;cursor:help;white-space:nowrap;">Val.:</span>
                 <input type="number" id="init-oral-val" step="0.25" min="0.25" value="1" />
               </div>
             </div>
           </div>
-          <div style="font-size:11px;color:#64748b;margin-top:6px;">Vous pourrez toujours ajouter des colonnes avec <strong>+</strong> ou ajuster Nb/Val en haut à droite de chaque feuille.</div>
+          <div style="font-size:11px;color:#475569;margin-top:8px;line-height:1.45;">
+            <strong>Nb.</strong> (Nombre) indique le nombre d'évaluations réglementaires ou à faire.
+            <strong>Val.</strong> (Valeur) indique le poids d'une évaluation.<br />
+            <span style="color:#64748b;">Vous pourrez toujours ajouter des colonnes avec <strong>+</strong> ou ajuster Nb./Val. en haut à droite de chaque feuille.</span>
+          </div>
         </div>
 
         <div>
@@ -2828,12 +2834,12 @@
         return `
           <div class="eval-pill">
             <span class="eval-pill-name">${escapeHtml(type)}</span>
-            <label class="eval-mini-box val" title="Coefficient / Valeur de ce type d'évaluation">
-              <span>Val:</span>
+            <label class="eval-mini-box val" title="Val. (Valeur) indique le poids d'une évaluation.">
+              <span>Val.:</span>
               <input type="number" step="0.25" min="0.1" value="${val}" data-eval-weight="${escapeHtml(type)}" />
             </label>
-            <label class="eval-mini-box nb" title="Nombre de colonnes dans ce trimestre">
-              <span>Nb:</span>
+            <label class="eval-mini-box nb" title="Nb. (Nombre) indique le nombre d'évaluations réglementaires ou à faire.">
+              <span>Nb.:</span>
               <input type="number" step="1" min="0" max="25" value="${count}" data-eval-count="${escapeHtml(type)}" />
             </label>
             <button type="button" class="eval-quick-plus" data-eval-plus="${escapeHtml(type)}" title="Ajouter +1 colonne ${escapeHtml(type)}">+</button>

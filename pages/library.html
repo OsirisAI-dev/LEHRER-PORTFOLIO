@@ -114,14 +114,45 @@
     cursor: pointer;
   }
   .header-toggle-hint {
-    display: inline-block;
-    font-size: 0.6em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    margin-left: 2px;
     color: var(--hub-text-dim);
     transition: transform 0.2s ease;
     transform: rotate(-90deg); /* collapsed: pointing right */
   }
   #header-container:not(.collapsed) .header-toggle-hint {
     transform: rotate(0deg); /* expanded: pointing down */
+  }
+  .ui-ico {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .ui-chev {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    opacity: 0.72;
+    transition: transform 0.18s ease, opacity 0.15s ease;
+  }
+  .dropdown-wrap.is-open .ui-chev { transform: rotate(180deg); opacity: 1; }
+  .sort-btn .arrow {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.15s ease, transform 0.18s ease;
+  }
+  .sort-btn.active .arrow { opacity: 1; }
+  .sort-btn.is-desc .arrow { transform: rotate(180deg); }
+  html[data-shelf="darkshelf"] #aiSortRunBtn,
+  html[data-shelf="codex"] #aiSortRunBtn,
+  html[data-shelf="litcircle"] #aiSortRunBtn {
+    color: var(--hub-bg) !important;
   }
 
   .title-group { display: flex; flex-direction: column; }
@@ -510,16 +541,18 @@
 <div id="header-container" class="collapsed">
   <header id="headerBar" title="Click to show/hide tabs, sort and AI-Sorting/API-Keys controls">
     <div class="title-group">
-      <h2 class="app-title-main">MEIN BIBLIOTHEK <span class="header-toggle-hint" id="headerToggleHint" aria-hidden="true">▼</span></h2>
+      <h2 class="app-title-main">MEIN BIBLIOTHEK <span class="header-toggle-hint" id="headerToggleHint" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></h2>
       <h3 class="app-title-sub">By Osiris Inc.</h3>
     </div>
     <div class="toolbar">
       <span class="conn-dot" id="connDot" title="?" aria-hidden="false"></span>
       <button class="hub-btn" id="fontBtn" onclick="randomFont()" title="Changer la police (aléatoire)">
-        🎨 <span id="fontBtnLabel">Aa</span>
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        <span id="fontBtnLabel">Aa</span>
       </button>
       <button class="hub-btn" id="langBtn" onclick="toggleLang()" title="Changer de langue">
-        🌐 <span id="langBtnLabel">FR</span>
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="langBtnLabel">FR</span>
       </button>
     </div>
   </header>
@@ -533,13 +566,13 @@
 
   <div class="controls-row">
     <div class="sort-row" id="sortRow">
-      <button class="sort-btn" data-sort-key="name"><span id="sortLabelName">Name</span> <span class="arrow">▾</span></button>
-      <button class="sort-btn" data-sort-key="date"><span id="sortLabelDate">Date</span> <span class="arrow">▾</span></button>
-      <button class="sort-btn" data-sort-key="size"><span id="sortLabelSize">Size</span> <span class="arrow">▾</span></button>
-      <button class="sort-btn" data-sort-key="opens"><span id="sortLabelOpens">Opening frequency</span> <span class="arrow">▾</span></button>
-      <button class="sort-btn" data-sort-key="category"><span id="sortLabelCategory">Category</span> <span class="arrow">▾</span></button>
-      <button class="sort-btn" data-sort-key="theme" id="sortBtnTheme" title="Populated by AI Sorting ? untagged books group together until it runs"><span id="sortLabelTheme">Theme</span> <span class="arrow">▾</span></button>
-      <button class="sort-btn" data-sort-key="cecr" id="sortBtnCecr" title="Populated by AI Sorting ? untagged books group together until it runs"><span id="sortLabelCecr">Level (CECR)</span> <span class="arrow">▾</span></button>
+      <button class="sort-btn" data-sort-key="name"><span id="sortLabelName">Name</span> <span class="arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <button class="sort-btn" data-sort-key="date"><span id="sortLabelDate">Date</span> <span class="arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <button class="sort-btn" data-sort-key="size"><span id="sortLabelSize">Size</span> <span class="arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <button class="sort-btn" data-sort-key="opens"><span id="sortLabelOpens">Opening frequency</span> <span class="arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <button class="sort-btn" data-sort-key="category"><span id="sortLabelCategory">Category</span> <span class="arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <button class="sort-btn" data-sort-key="theme" id="sortBtnTheme" title="Populated by AI Sorting — untagged books group together until it runs"><span id="sortLabelTheme">Theme</span> <span class="arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <button class="sort-btn" data-sort-key="cecr" id="sortBtnCecr" title="Populated by AI Sorting — untagged books group together until it runs"><span id="sortLabelCecr">Level (CECR)</span> <span class="arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
     </div>
 
     <div class="right-controls">
@@ -553,8 +586,9 @@
       </label>
       <div class="dropdown-wrap">
         <button class="hub-btn" id="pdfOptBtn" title="Compression PDF sans perte (qualité Adobe)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
-          <span id="pdfOptBtnLabel">PDF Optimiseur</span> ▾
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+          <span id="pdfOptBtnLabel">PDF Optimiseur</span>
+          <svg class="ui-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="dropdown-panel pdf-opt-panel" id="pdfOptPanel">
           <h4 id="pdfOptPanelTitle">Optimiseur PDF (qualité Adobe)</h4>
@@ -579,17 +613,25 @@
         </div>
       </div>
       <div class="dropdown-wrap">
-        <button class="hub-btn" id="aiSortBtn">🤖 <span id="aiSortBtnLabel">AI Sorting</span> ▾</button>
+        <button class="hub-btn" id="aiSortBtn">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3v4"/><path d="M21 5h-4"/><path d="M5 17v3"/><path d="M6.5 18.5h-3"/></svg>
+          <span id="aiSortBtnLabel">AI Sorting</span>
+          <svg class="ui-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
         <div class="dropdown-panel" id="aiSortPanel">
           <h4 id="aiSortPanelTitle">AI Sorting</h4>
-          <div class="manual-hint" id="aiSortHint">Tags each book with a theme and a CECR language level (A1?C2) using your configured API key. Runs only against books that don't have tags yet.</div>
-          <div class="manual-hint ai-sort-warning" id="aiSortDataWarning">⚠ AI Sorting requires text chunks to be sent for Theme and CECR level categorizing.</div>
+          <div class="manual-hint" id="aiSortHint">Tags each book with a theme and a CECR language level (A1–C2) using your configured API key. Runs only against books that don't have tags yet.</div>
+          <div class="manual-hint ai-sort-warning" id="aiSortDataWarning">AI Sorting requires text chunks to be sent for Theme and CECR level categorizing.</div>
           <div class="manual-hint" id="aiSortStatusText"></div>
-          <button type="button" class="manual-clear-btn" id="aiSortRunBtn" style="background:var(--hub-accent);color:#fff;border-color:var(--hub-accent);">Run AI Sorting</button>
+          <button type="button" class="manual-clear-btn" id="aiSortRunBtn" style="background:var(--hub-accent);color:#fff;border-color:var(--hub-accent);font-weight:600;">Run AI Sorting</button>
         </div>
       </div>
       <div class="dropdown-wrap">
-        <button class="hub-btn" id="apiKeysBtn">🔑 <span id="apiKeysBtnLabel">API-Keys</span> ▾</button>
+        <button class="hub-btn" id="apiKeysBtn">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span id="apiKeysBtnLabel">API-Keys</span>
+          <svg class="ui-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
         <div class="dropdown-panel" id="apiKeysPanel">
           <h4 id="vaultPanelTitle">Vault</h4>
           <div class="vault-status-line" id="vaultStatusLine">
@@ -603,7 +645,7 @@
           <select class="hub-select" id="manualProviderSel"></select>
           <div class="manual-key-field">
             <input type="password" id="manualApiKeyInp" placeholder="API key" autocomplete="off">
-            <button type="button" class="manual-key-toggle" id="manualKeyToggle" title="Show/hide key">👁️</button>
+            <button type="button" class="manual-key-toggle" id="manualKeyToggle" title="Show/hide key"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <div class="manual-key-msg" id="manualApiKeyMsg"></div>
           <select class="hub-select" id="manualModelSel" style="margin-top:6px;"></select>
@@ -687,7 +729,7 @@
       openModeOptNewtab: 'Nouvel onglet',
       aiSortPanelTitle: 'Tri IA',
       aiSortHint: 'Étiquette chaque livre avec un thème et un niveau de langue CECR (A1-C2) à l\'aide de votre clé API configurée. Ne s\'exécute que sur les livres qui n\'ont pas encore d\'étiquettes.',
-      aiSortDataWarning: "\u26A0 Le Tri IA n\u00e9cessite l'envoi de fragments de texte pour la cat\u00e9gorisation du th\u00e8me et du niveau CECR.",
+      aiSortDataWarning: "Le Tri IA n\u00e9cessite l'envoi de fragments de texte pour la cat\u00e9gorisation du th\u00e8me et du niveau CECR.",
       aiSortRunBtn: 'Lancer le Tri IA',
       aiSortReviewTitle: function (n) { return n + ' livre(s) vont être traité(s) :'; },
       aiSortReviewExcerpt: 'texte réel envoyé',
@@ -780,7 +822,7 @@
       openModeOptNewtab: 'Neuer Tab',
       aiSortPanelTitle: 'KI-Sortierung',
       aiSortHint: 'Versieht jedes Buch mit einem Thema und einem GER-Sprachniveau (A1?C2) über Ihren konfigurierten API-Schlüssel. Läuft nur für Bücher, die noch keine Tags haben.',
-      aiSortDataWarning: '? Die KI-Sortierung erfordert das Senden von Textausschnitten zur Einstufung von Thema und GER-Niveau.',
+      aiSortDataWarning: 'Die KI-Sortierung erfordert das Senden von Textausschnitten zur Einstufung von Thema und GER-Niveau.',
       aiSortRunBtn: 'KI-Sortierung starten',
       aiSortReviewTitle: function (n) { return n + ' Buch/Bücher werden verarbeitet:'; },
       aiSortReviewExcerpt: 'echter Text wird gesendet',
@@ -921,7 +963,7 @@
     document.querySelectorAll('.sort-btn').forEach(function (btn) {
       var isActive = btn.dataset.sortKey === appState.sort.key;
       btn.classList.toggle('active', isActive);
-      btn.querySelector('.arrow').textContent = appState.sort.dir === 'asc' ? '▾' : '▴';
+      btn.classList.toggle('is-desc', isActive && appState.sort.dir === 'desc');
     });
   }
 
@@ -1141,10 +1183,18 @@
     });
   }
 
+  function syncDropdownWraps() {
+    document.querySelectorAll('.dropdown-wrap').forEach(function (w) {
+      var p = w.querySelector('.dropdown-panel');
+      w.classList.toggle('is-open', !!(p && p.classList.contains('open')));
+    });
+  }
+
   function closeOtherDropdowns(exceptPanel) {
     document.querySelectorAll('.dropdown-panel.open').forEach(function (p) {
       if (p !== exceptPanel) p.classList.remove('open');
     });
+    syncDropdownWraps();
   }
 
   document.addEventListener('keydown', function (e) {
@@ -1158,10 +1208,14 @@
       e.stopPropagation();
       closeOtherDropdowns(panel);
       panel.classList.toggle('open');
+      syncDropdownWraps();
       if (panel.classList.contains('open')) positionDropdown(panel);
     });
     document.addEventListener('click', function (e) {
-      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.classList.remove('open');
+      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+        panel.classList.remove('open');
+        syncDropdownWraps();
+      }
     });
   }
 
@@ -1192,10 +1246,14 @@
       e.stopPropagation();
       closeOtherDropdowns(panel);
       panel.classList.toggle('open');
+      syncDropdownWraps();
       if (panel.classList.contains('open')) positionDropdown(panel);
     });
     document.addEventListener('click', function (e) {
-      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.classList.remove('open');
+      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+        panel.classList.remove('open');
+        syncDropdownWraps();
+      }
     });
 
     runBtn.addEventListener('click', function () {
@@ -1380,6 +1438,9 @@
       var isHidden = els.keyInp.type === 'password';
       els.keyInp.type = isHidden ? 'text' : 'password';
       els.toggleBtn.title = isHidden ? t.manualKeyToggleHide : t.manualKeyToggleShow;
+      els.toggleBtn.innerHTML = isHidden
+        ? '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>'
+        : '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
     });
 
     els.clearBtn.addEventListener('click', function () {
@@ -1500,10 +1561,14 @@
       e.stopPropagation();
       closeOtherDropdowns(panel);
       panel.classList.toggle('open');
+      syncDropdownWraps();
       if (panel.classList.contains('open')) positionDropdown(panel);
     });
     document.addEventListener('click', function (e) {
-      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.classList.remove('open');
+      if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+        panel.classList.remove('open');
+        syncDropdownWraps();
+      }
     });
 
     presetSel.addEventListener('change', function () {
