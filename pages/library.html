@@ -959,6 +959,7 @@
     return origin === window.location.origin;
   }
   function _safeHttpUrl(u) {
+    if (core && typeof core.safeBookUrl === 'function') return core.safeBookUrl(u);
     var s = String(u || '').trim();
     return /^https?:\/\//i.test(s) ? s : '';
   }

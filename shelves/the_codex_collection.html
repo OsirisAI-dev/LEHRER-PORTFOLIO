@@ -1868,9 +1868,9 @@
 
     if (book.link) {
       detailLinkField.style.display = 'block';
-      var isUrl = /^https?:\/\//i.test(book.link);
-      detailLink.innerHTML = isUrl
-        ? '<a href="' + escapeHtml(book.link) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(book.link) + ' ?</a>'
+      var safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(book.link) : (/^https?:\/\//i.test(book.link) ? book.link.trim() : '');
+      detailLink.innerHTML = safeUrl
+        ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(book.link) + ' ↗</a>'
         : '<span class="plain-path">' + escapeHtml(book.link) + '</span>';
     } else {
       detailLinkField.style.display = 'none';
@@ -1945,8 +1945,13 @@
       btn.textContent = originalLabel;
       btn.disabled = false;
       if (status === 'opened') return;
-      if (book.link && /^https?:\/\//i.test(book.link.trim())) {
-        window.open(book.link.trim(), '_blank', 'noopener,noreferrer');
+      var safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(book.link) : (book.link && /^https?:\/\//i.test(book.link.trim()) ? book.link.trim() : '');
+      if (safeUrl) {
+        if (currentOpenMode === 'popup') {
+          window.open(safeUrl, 'osirisReader', 'width=820,height=1040');
+        } else {
+          window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        }
       } else {
         showToast(t().toastFileNotFound);
       }
@@ -1961,8 +1966,13 @@
     resolveAndOpenFile(id).then(function (status) {
       btn.classList.remove('busy');
       if (status === 'opened') return;
-      if (book.link && /^https?:\/\//i.test(book.link.trim())) {
-        window.open(book.link.trim(), '_blank', 'noopener,noreferrer');
+      var safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(book.link) : (book.link && /^https?:\/\//i.test(book.link.trim()) ? book.link.trim() : '');
+      if (safeUrl) {
+        if (currentOpenMode === 'popup') {
+          window.open(safeUrl, 'osirisReader', 'width=820,height=1040');
+        } else {
+          window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        }
       } else {
         showToast(t().toastFileNotFound);
       }

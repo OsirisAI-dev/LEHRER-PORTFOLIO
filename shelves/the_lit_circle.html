@@ -986,9 +986,9 @@ body {
 
   function linkMarkup(b) {
     if (!b.link) return "";
-    var isUrl = /^https?:\/\//i.test(b.link);
-    return isUrl
-      ? '<a class="row-link" href="' + escapeHTML(b.link) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(b.link) + ' ?</a>'
+    var safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(b.link) : (/^https?:\/\//i.test(b.link) ? b.link.trim() : "");
+    return safeUrl
+      ? '<a class="row-link" href="' + escapeHTML(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(b.link) + ' ↗</a>'
       : '<span class="row-link row-link-path">' + escapeHTML(b.link) + '</span>';
   }
 
@@ -1176,8 +1176,13 @@ body {
       btn.textContent = originalLabel;
       btn.disabled = false;
       if (status === "opened") return;
-      if (book.link && /^https?:\/\//i.test(book.link.trim())) {
-        window.open(book.link.trim(), "_blank", "noopener,noreferrer");
+      var safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(book.link) : (book.link && /^https?:\/\//i.test(book.link.trim()) ? book.link.trim() : "");
+      if (safeUrl) {
+        if (currentOpenMode === "popup") {
+          window.open(safeUrl, "osirisReader", "width=820,height=1040");
+        } else {
+          window.open(safeUrl, "_blank", "noopener,noreferrer");
+        }
       }
     });
   }

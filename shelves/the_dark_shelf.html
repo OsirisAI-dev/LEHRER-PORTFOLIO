@@ -1486,8 +1486,13 @@
     resolveAndOpenFile(id).then(status => {
       btn.disabled = false;
       if (status === 'opened') return;
-      if (book.link && /^https?:\/\//i.test(book.link.trim())) {
-        window.open(book.link.trim(), '_blank', 'noopener,noreferrer');
+      const safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(book.link) : (book.link && /^https?:\/\//i.test(book.link.trim()) ? book.link.trim() : '');
+      if (safeUrl) {
+        if (currentOpenMode === 'popup') {
+          window.open(safeUrl, 'osirisReader', 'width=820,height=1040');
+        } else {
+          window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        }
       } else {
         showToast(t('fileNotFoundNoLink'));
       }

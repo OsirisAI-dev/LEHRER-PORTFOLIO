@@ -4,6 +4,152 @@
   "use strict";
 
   var LIB_KEY = "osiris_library_books_v2";
+  var CATALOG_VER_KEY = "osiris_catalog_ver";
+  var CATALOG_VER = "v3_2026_11";
+
+  var BUNDLED_CATALOG = [
+    {
+      title: "Vorwärts 3e",
+      author: "Manuel Officiel",
+      category: "Manuel",
+      description: "Manuel d'Allemand — Classe de 3e",
+      link: "../data/manuels/Vorwärts 3e.pdf",
+      size: 11404466,
+      color: "#2e5a44"
+    },
+    {
+      title: "Vorwärts 3e — Guide",
+      author: "Guide Pédagogique",
+      category: "Guide",
+      description: "Guide pédagogique — Vorwärts 3e",
+      link: "../data/manuels/Vorwärts 3e_Guide.pdf",
+      size: 1966905,
+      color: "#3f6a52"
+    },
+    {
+      title: "Textbuch 3e",
+      author: "Manuel Officiel",
+      category: "Manuel",
+      description: "Textbuch — Classe de 3e",
+      link: "../data/manuels/TEXTBUCH_3.pdf",
+      size: 36241357,
+      color: "#7a3b2e"
+    },
+    {
+      title: "Arbeitsheft 3e",
+      author: "Cahier d'Exercices",
+      category: "Manuel",
+      description: "Arbeitsheft — Classe de 3e",
+      link: "../data/manuels/ARBEITSHEFT_3.pdf",
+      size: 18092687,
+      color: "#8b5a2b"
+    },
+    {
+      title: "JD Editions — Allemand 4e",
+      author: "JD Editions",
+      category: "Manuel",
+      description: "Manuel d'Allemand — Classe de 4e",
+      link: "../data/manuels/JD Editions_ALLEMAND-4e.pdf",
+      size: 8467127,
+      color: "#2b4c7e"
+    },
+    {
+      title: "JD Editions — Allemand 4e (Guide)",
+      author: "JD Editions",
+      category: "Guide",
+      description: "Guide pédagogique — Allemand 4e",
+      link: "../data/manuels/JD Editions_ALLEMAND-4e_Guide.pdf",
+      size: 1394125,
+      color: "#3e6496"
+    },
+    {
+      title: "Allemand 2nde (DNK)",
+      author: "DNK",
+      category: "Manuel",
+      description: "Manuel d'Allemand — Classe de Seconde",
+      link: "../data/manuels/Allemand 2nd_DNK.pdf",
+      size: 3803182,
+      color: "#5b3a6e"
+    },
+    {
+      title: "Allemand 2nde — Guide (DNK)",
+      author: "DNK",
+      category: "Guide",
+      description: "Guide pédagogique — Allemand Seconde",
+      link: "../data/manuels/Allemand 2nd_DNK_Guide.pdf",
+      size: 11173490,
+      color: "#744f8a"
+    },
+    {
+      title: "Allemand 1ère (DNK)",
+      author: "DNK",
+      category: "Manuel",
+      description: "Manuel d'Allemand — Classe de Première",
+      link: "../data/manuels/Allemand 1ère_DNK.pdf",
+      size: 3330579,
+      color: "#8a2c44"
+    },
+    {
+      title: "Allemand 1ère — Guide (DNK)",
+      author: "DNK",
+      category: "Guide",
+      description: "Guide pédagogique — Allemand Première",
+      link: "../data/manuels/Allemand 1ère_DNK_Guide.pdf",
+      size: 8252058,
+      color: "#a3435b"
+    },
+    {
+      title: "Tutoriel PWA (FR)",
+      author: "Osiris",
+      category: "Guide",
+      description: "Guide rapide sur l'utilisation des outils IA et des clés API.",
+      link: "../data/LEHRERPORTFOLIO_Tutoriel_PWA_FR.pdf",
+      size: 82839,
+      color: "#4a5d23"
+    },
+    {
+      title: "Tutoriel PWA (DE)",
+      author: "Osiris",
+      category: "Guide",
+      description: "Kurzanleitung zur Nutzung der KI-Tools und API-Schlüssel.",
+      link: "../data/LEHRERPORTFOLIO_Tutoriel_PWA_DE.pdf",
+      size: 84624,
+      color: "#3a4f66"
+    }
+  ];
+
+  var LEGACY_LINK_MAP = {
+    "../data/Erste_Schritte.pdf": "../data/LEHRERPORTFOLIO_Tutoriel_PWA_DE.pdf",
+    "../data/Guide_de_Demarrage.pdf": "../data/LEHRERPORTFOLIO_Tutoriel_PWA_FR.pdf",
+    "../data/manuels/Allemand 2nd-VF_060825 (1).pdf": "../data/manuels/Allemand 2nd_DNK.pdf",
+    "../data/manuels/Allemand PREMIE\u011aRE-VF_060825 (3).pdf": "../data/manuels/Allemand 1ère_DNK.pdf",
+    "../data/manuels/Allemand PREMIE\u0300RE 2025_251002_161539.pdf": "../data/manuels/Allemand 1ère_DNK_Guide.pdf",
+    "../data/manuels/ALLEMAND_Manuel 3e du 26092024 Specimen-1.pdf": "../data/manuels/Vorwärts 3e.pdf",
+    "../data/manuels/ARBEITSHEFT.pdf": "../data/manuels/ARBEITSHEFT_3.pdf",
+    "../data/manuels/GUIDE Allemand 2nd-1_\u00e0 diffuser_251002_071502.pdf": "../data/manuels/Allemand 2nd_DNK_Guide.pdf",
+    "../data/manuels/Guide-Allemand-4e-20-09-240001.pdf": "../data/manuels/JD Editions_ALLEMAND-4e_Guide.pdf",
+    "../data/manuels/TEXTBUCH 3 REDUIT_125626.pdf": "../data/manuels/TEXTBUCH_3.pdf",
+    "../data/manuels/Guide-Allemand 2-3e-20-09-24.pdf": null,
+    "../data/manuels/JD Editions_ALLEMAND-3e.pdf": null
+  };
+
+  function safeBookUrl(u) {
+    var s = String(u || "").trim();
+    if (!s) return "";
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^\.\.\/data\/(?:manuels\/)?[^\\?#<>"]+$/i.test(s) && s.indexOf("..", 3) === -1) {
+      try { s = decodeURI(s); } catch (_) {}
+      return encodeURI(s);
+    }
+    return "";
+  }
+
+  function _normLink(u) {
+    var s = String(u || "").trim();
+    if (!s) return "";
+    try { s = decodeURI(s); } catch (_) {}
+    return s;
+  }
 
   /* ---------------- id helper ---------------- */
 
@@ -20,78 +166,83 @@
       var raw = global.localStorage.getItem(LIB_KEY);
       var parsed = raw ? JSON.parse(raw) : [];
       var arr = Array.isArray(parsed) ? parsed : [];
-        // Migration patch for renamed tutorial PDFs
-        try {
-            let lib = JSON.parse(localStorage.getItem('osiris_library_shelf') || '[]');
-            let changed = false;
-            lib.forEach(book => {
-                if (book.link === '../data/Erste_Schritte.pdf') { book.link = '../data/LEHRERPORTFOLIO_Tutoriel_PWA_DE.pdf'; book.title = 'Tutoriel PWA (DE)'; changed = true; }
-                if (book.link === '../data/Guide_de_Demarrage.pdf') { book.link = '../data/LEHRERPORTFOLIO_Tutoriel_PWA_FR.pdf'; book.title = 'Tutoriel PWA (FR)'; changed = true; }
-            });
-            if (changed) {
-                localStorage.setItem('osiris_library_shelf', JSON.stringify(lib));
-                arr = lib; // update in-memory array if already loaded
+
+      if (global.localStorage.getItem(CATALOG_VER_KEY) !== CATALOG_VER) {
+        var catalogByLink = {};
+        BUNDLED_CATALOG.forEach(function (item) {
+          catalogByLink[_normLink(item.link)] = item;
+        });
+
+        var cleaned = [];
+        var seenLinks = {};
+        for (var i = 0; i < arr.length; i++) {
+          var book = arr[i];
+          if (!book) continue;
+          var rawLink = _normLink(book.link);
+          if (rawLink && Object.prototype.hasOwnProperty.call(LEGACY_LINK_MAP, rawLink)) {
+            var mapped = LEGACY_LINK_MAP[rawLink];
+            if (mapped === null) continue;
+            book.link = mapped;
+            rawLink = _normLink(mapped);
+            var catMatch = catalogByLink[rawLink];
+            if (catMatch) {
+              book.title = catMatch.title;
+              book.author = catMatch.author;
+              book.category = book.category || catMatch.category;
+              book.description = book.description || catMatch.description;
             }
-        } catch(e) {}
-
-        // Auto-inject Manuels et Guides
-        try {
-            let lib = JSON.parse(global.localStorage.getItem('osiris_library_shelf') || '[]');
-            const manuels = [{"filename": "Allemand 2nd-VF_060825 (1).pdf", "title": "Allemand 2nd VF 060825 (1)"}, {"filename": "Allemand PREMIE\u011aRE-VF_060825 (3).pdf", "title": "Allemand PREMIE\u011aRE VF 060825 (3)"}, {"filename": "Allemand PREMIE\u0300RE 2025_251002_161539.pdf", "title": "Allemand PREMIE\u0300RE 2025 251002 161539"}, {"filename": "ALLEMAND_Manuel 3e du 26092024 Specimen-1.pdf", "title": "ALLEMAND Manuel 3e du 26092024 Specimen 1"}, {"filename": "ARBEITSHEFT.pdf", "title": "ARBEITSHEFT"}, {"filename": "GUIDE Allemand 2nd-1_\u00e0 diffuser_251002_071502.pdf", "title": "GUIDE Allemand 2nd 1 \u00e0 diffuser 251002 071502"}, {"filename": "Guide-Allemand 2-3e-20-09-24.pdf", "title": "Guide Allemand 2 3e 20 09 24"}, {"filename": "Guide-Allemand-4e-20-09-240001.pdf", "title": "Guide Allemand 4e 20 09 240001"}, {"filename": "JD Editions_ALLEMAND-3e.pdf", "title": "JD Editions ALLEMAND 3e"}, {"filename": "JD Editions_ALLEMAND-4e.pdf", "title": "JD Editions ALLEMAND 4e"}, {"filename": "TEXTBUCH 3 REDUIT_125626.pdf", "title": "TEXTBUCH 3 REDUIT 125626"}];
-            let changed = false;
-            let currentLinks = lib.map(b => b.link || "");
-            
-            manuels.forEach(m => {
-                const link = '../data/manuels/' + m.filename;
-                if (!currentLinks.includes(link)) {
-                    lib.push({
-                        id: makeBookId() + Math.floor(Math.random()*1000),
-                        title: m.title,
-                        description: 'Manuel / Guide Officiel',
-                        author: 'Documentation',
-                        cover: '',
-                        type: 'application/pdf',
-                        link: link,
-                        timestamp: Date.now()
-                    });
-                    changed = true;
-                }
-            });
-            if (changed) {
-                global.localStorage.setItem('osiris_library_shelf', JSON.stringify(lib));
-                arr = lib;
-            }
-        } catch(e) {}
-
-
-      
-      if (!global.localStorage.getItem('osiris_onboarded_pdf_v2')) {
-          global.localStorage.setItem('osiris_onboarded_pdf_v2', 'true');
-          if (arr.length === 0) {
-              arr.push({
-                  id: makeBookId(),
-                  title: "Tutoriel PWA (DE)",
-                  description: "Kurzanleitung zur Nutzung der KI-Tools und API-Schlüssel.",
-                  author: "System",
-                  cover: "",
-                  type: "application/pdf",
-                  link: "../data/LEHRERPORTFOLIO_Tutoriel_PWA_DE.pdf",
-                  timestamp: Date.now()
-              });
-              arr.push({
-                  id: makeBookId(),
-                  title: "Tutoriel PWA (FR)",
-                  description: "Guide rapide sur l'utilisation des outils IA et des clés API.",
-                  author: "System",
-                  cover: "",
-                  type: "application/pdf",
-                  link: "../data/LEHRERPORTFOLIO_Tutoriel_PWA_FR.pdf",
-                  timestamp: Date.now() - 1000
-              });
-              // Save directly so it persists immediately
-              global.localStorage.setItem(LIB_KEY, JSON.stringify(arr));
           }
+          if (rawLink && catalogByLink[rawLink]) {
+            if (seenLinks[rawLink]) continue;
+            var spec = catalogByLink[rawLink];
+            book.fileMeta = Object.assign({}, book.fileMeta || {}, {
+              name: spec.link.split("/").pop(),
+              size: spec.size,
+              type: "application/pdf"
+            });
+            seenLinks[rawLink] = true;
+          }
+          cleaned.push(book);
+        }
+
+        var now = Date.now();
+        BUNDLED_CATALOG.forEach(function (item, idx) {
+          var key = _normLink(item.link);
+          if (!seenLinks[key]) {
+            cleaned.push({
+              id: makeBookId() + "_" + idx,
+              title: item.title,
+              author: item.author,
+              category: item.category,
+              description: item.description,
+              comment: item.description,
+              note: item.description,
+              color: item.color,
+              cover: "",
+              type: "application/pdf",
+              link: item.link,
+              addedAt: now - (idx * 1000),
+              timestamp: now - (idx * 1000),
+              openCount: 0,
+              fileMeta: {
+                name: item.link.split("/").pop(),
+                size: item.size,
+                type: "application/pdf"
+              }
+            });
+            seenLinks[key] = true;
+          }
+        });
+
+        arr = cleaned;
+        try {
+          global.localStorage.setItem(LIB_KEY, JSON.stringify(arr));
+          global.localStorage.setItem(CATALOG_VER_KEY, CATALOG_VER);
+          global.localStorage.setItem("osiris_onboarded_pdf_v2", "true");
+          global.localStorage.removeItem("osiris_library_shelf");
+        } catch (_) {}
       }
+
       return arr;
     } catch (e) {
       return [];
@@ -813,6 +964,7 @@
     loadManualModels: loadManualModels,
     saveManualModels: saveManualModels,
     escapeHtml: escapeHtml,
+    safeBookUrl: safeBookUrl,
     sortBooks: sortBooks,
     fileHandlesSupported: fileHandlesSupported,
     pickFileHandle: pickFileHandle,
