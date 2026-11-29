@@ -18,7 +18,7 @@
  * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
  */
 
-const CACHE_VERSION = 'v43';
+const CACHE_VERSION = 'v44';
 const CACHE_NAME    = `osiris-pwa-${CACHE_VERSION}`;
 
 const AI_HOSTNAMES = [
@@ -48,6 +48,18 @@ const PRECACHE_URLS = [
   './manifest.json', 
   './data/LEHRERPORTFOLIO_Tutoriel_PWA_DE.pdf',
   './data/LEHRERPORTFOLIO_Tutoriel_PWA_FR.pdf',
+  './data/covers/vorwaerts_3e.webp',
+  './data/covers/vorwaerts_3e_guide.webp',
+  './data/covers/textbuch_3e.webp',
+  './data/covers/arbeitsheft_3e.webp',
+  './data/covers/jd_allemand_4e.webp',
+  './data/covers/jd_allemand_4e_guide.webp',
+  './data/covers/allemand_2nd_dnk.webp',
+  './data/covers/allemand_2nd_dnk_guide.webp',
+  './data/covers/allemand_1ere_dnk.webp',
+  './data/covers/allemand_1ere_dnk_guide.webp',
+  './data/covers/tutoriel_pwa_fr.webp',
+  './data/covers/tutoriel_pwa_de.webp',
   './db/manifest.json',
   './db/Dict_db.json',
   './db/default_fachwoerterbuch.json',

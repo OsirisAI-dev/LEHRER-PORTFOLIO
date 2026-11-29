@@ -5,7 +5,7 @@
 
   var LIB_KEY = "osiris_library_books_v2";
   var CATALOG_VER_KEY = "osiris_catalog_ver";
-  var CATALOG_VER = "v3_2026_11";
+  var CATALOG_VER = "v4_2026_11";
 
   var BUNDLED_CATALOG = [
     {
@@ -14,6 +14,7 @@
       category: "Manuel",
       description: "Manuel d'Allemand — Classe de 3e",
       link: "../data/manuels/Vorwärts 3e.pdf",
+      cover: "../data/covers/vorwaerts_3e.webp",
       size: 11404466,
       color: "#2e5a44"
     },
@@ -23,6 +24,7 @@
       category: "Guide",
       description: "Guide pédagogique — Vorwärts 3e",
       link: "../data/manuels/Vorwärts 3e_Guide.pdf",
+      cover: "../data/covers/vorwaerts_3e_guide.webp",
       size: 1966905,
       color: "#3f6a52"
     },
@@ -32,6 +34,7 @@
       category: "Manuel",
       description: "Textbuch — Classe de 3e",
       link: "../data/manuels/TEXTBUCH_3.pdf",
+      cover: "../data/covers/textbuch_3e.webp",
       size: 36241357,
       color: "#7a3b2e"
     },
@@ -41,6 +44,7 @@
       category: "Manuel",
       description: "Arbeitsheft — Classe de 3e",
       link: "../data/manuels/ARBEITSHEFT_3.pdf",
+      cover: "../data/covers/arbeitsheft_3e.webp",
       size: 18092687,
       color: "#8b5a2b"
     },
@@ -50,6 +54,7 @@
       category: "Manuel",
       description: "Manuel d'Allemand — Classe de 4e",
       link: "../data/manuels/JD Editions_ALLEMAND-4e.pdf",
+      cover: "../data/covers/jd_allemand_4e.webp",
       size: 8467127,
       color: "#2b4c7e"
     },
@@ -59,6 +64,7 @@
       category: "Guide",
       description: "Guide pédagogique — Allemand 4e",
       link: "../data/manuels/JD Editions_ALLEMAND-4e_Guide.pdf",
+      cover: "../data/covers/jd_allemand_4e_guide.webp",
       size: 1394125,
       color: "#3e6496"
     },
@@ -68,6 +74,7 @@
       category: "Manuel",
       description: "Manuel d'Allemand — Classe de Seconde",
       link: "../data/manuels/Allemand 2nd_DNK.pdf",
+      cover: "../data/covers/allemand_2nd_dnk.webp",
       size: 3803182,
       color: "#5b3a6e"
     },
@@ -77,6 +84,7 @@
       category: "Guide",
       description: "Guide pédagogique — Allemand Seconde",
       link: "../data/manuels/Allemand 2nd_DNK_Guide.pdf",
+      cover: "../data/covers/allemand_2nd_dnk_guide.webp",
       size: 11173490,
       color: "#744f8a"
     },
@@ -86,6 +94,7 @@
       category: "Manuel",
       description: "Manuel d'Allemand — Classe de Première",
       link: "../data/manuels/Allemand 1ère_DNK.pdf",
+      cover: "../data/covers/allemand_1ere_dnk.webp",
       size: 3330579,
       color: "#8a2c44"
     },
@@ -95,6 +104,7 @@
       category: "Guide",
       description: "Guide pédagogique — Allemand Première",
       link: "../data/manuels/Allemand 1ère_DNK_Guide.pdf",
+      cover: "../data/covers/allemand_1ere_dnk_guide.webp",
       size: 8252058,
       color: "#a3435b"
     },
@@ -104,6 +114,7 @@
       category: "Guide",
       description: "Guide rapide sur l'utilisation des outils IA et des clés API.",
       link: "../data/LEHRERPORTFOLIO_Tutoriel_PWA_FR.pdf",
+      cover: "../data/covers/tutoriel_pwa_fr.webp",
       size: 82839,
       color: "#4a5d23"
     },
@@ -113,6 +124,7 @@
       category: "Guide",
       description: "Kurzanleitung zur Nutzung der KI-Tools und API-Schlüssel.",
       link: "../data/LEHRERPORTFOLIO_Tutoriel_PWA_DE.pdf",
+      cover: "../data/covers/tutoriel_pwa_de.webp",
       size: 84624,
       color: "#3a4f66"
     }
@@ -195,6 +207,10 @@
           if (rawLink && catalogByLink[rawLink]) {
             if (seenLinks[rawLink]) continue;
             var spec = catalogByLink[rawLink];
+            if (!book.cover && spec.cover) {
+              book.cover = spec.cover;
+              book.coverIsReal = true;
+            }
             book.fileMeta = Object.assign({}, book.fileMeta || {}, {
               name: spec.link.split("/").pop(),
               size: spec.size,
@@ -218,7 +234,8 @@
               comment: item.description,
               note: item.description,
               color: item.color,
-              cover: "",
+              cover: item.cover || "",
+              coverIsReal: !!item.cover,
               type: "application/pdf",
               link: item.link,
               addedAt: now - (idx * 1000),
