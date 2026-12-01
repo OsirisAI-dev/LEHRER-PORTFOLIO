@@ -414,17 +414,24 @@
     backdrop-filter: blur(4px);
     display: none; align-items: center; justify-content: center;
     padding: 1.2rem;
+    overflow-y: auto;
   }
   .modal-overlay.open { display: flex; }
 
   .modal {
-    width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+    width: 100%; max-width: 480px; max-height: 88vh; max-height: 88dvh; overflow-y: auto;
+    margin: auto 0;
     background: var(--panel);
     border: 1px solid var(--overlay-12);
     border-radius: 16px;
     padding: 1.8rem 1.8rem 1.5rem;
     box-shadow: 0 30px 70px rgba(0,0,0,.5);
     animation: modalIn .28s var(--spring);
+  }
+  @media (max-width: 600px) {
+    .modal-overlay { padding: .6rem; }
+    .modal { padding: 1.25rem 1.05rem 1rem; max-height: 92vh; max-height: 92dvh; border-radius: 14px; }
+    .modal-head { margin-bottom: 1rem; }
   }
   @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 
@@ -472,7 +479,7 @@
     color: var(--txt-mid); display: flex; align-items: center; gap: .4rem; user-select: none;
   }
   .cat-submenu summary::-webkit-details-marker { display: none; }
-  .cat-submenu summary::before { content: '?'; font-size: .65rem; color: var(--accent); transition: transform .2s var(--smooth); }
+  .cat-submenu summary::before { content: '\25B8'; font-size: .7rem; color: var(--accent); transition: transform .2s var(--smooth); }
   .cat-submenu[open] summary::before { transform: rotate(90deg); }
   .cat-submenu summary:hover { color: var(--txt-hi); }
   .cat-submenu-body { padding: 0 .8rem .8rem; }
@@ -533,12 +540,44 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .modal-actions { display: flex; justify-content: flex-end; gap: .7rem; margin-top: 1.6rem; }
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: .65rem;
+    margin-top: 1.4rem;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) var(--overlay-08);
+  }
+  .modal-actions::before {
+    content: '';
+    flex: 1 0 0px;
+  }
+  .modal-actions::-webkit-scrollbar { height: 6px; }
+  .modal-actions::-webkit-scrollbar-track {
+    background: var(--overlay-08);
+    border-radius: 999px;
+  }
+  .modal-actions::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 999px;
+  }
+  .modal-actions > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
   .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
     height: 40px; padding: 0 1.1rem; border-radius: 10px;
     border: 1px solid var(--overlay-12); background: transparent; color: var(--txt-mid);
     font-family: 'Inter', sans-serif; font-size: .82rem; cursor: pointer; transition: color .2s, border-color .2s;
   }
+  .btn-secondary svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
   .btn-secondary:hover { color: var(--txt-hi); border-color: var(--txt-hi); }
 
   /* -- Background modal specific ----------------------------------- */
@@ -561,8 +600,8 @@
   }
   .detail-cover .strip { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--spine-color, #555); }
   .detail-top { display: flex; gap: 1rem; margin-bottom: 1.2rem; }
-  .detail-titles { display: flex; flex-direction: column; justify-content: center; }
-  .detail-titles h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; color: var(--txt-hi); }
+  .detail-titles { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .detail-titles h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; color: var(--txt-hi); word-break: break-word; }
   .detail-titles p { font-size: .78rem; color: var(--txt-mid); margin-top: .3rem; letter-spacing: .04em; }
   .detail-note { font-size: .85rem; line-height: 1.55; color: var(--txt-hi); white-space: pre-wrap; }
   .detail-note.empty { color: var(--txt-lo); font-style: italic; }
@@ -570,6 +609,10 @@
   .detail-link a { color: var(--accent); text-decoration: none; }
   .detail-link a:hover { text-decoration: underline; }
   .detail-link .plain-path { color: var(--txt-hi); font-family: monospace; font-size: .78rem; }
+  @media (max-width: 600px) {
+    .detail-top { gap: .8rem; margin-bottom: .9rem; }
+    .detail-cover { width: 76px; height: 108px; }
+  }
 
   #toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -747,8 +790,8 @@
       <label id="detailLinkLabelEl">Lien</label>
       <div class="detail-link" id="detailLink"></div>
     </div>
-    <div class="modal-actions">
-      <button class="btn-secondary" id="detailOpenBtn" style="display:none;">📁 <span id="detailOpenBtnLabel">Ouvrir</span></button>
+    <div class="modal-actions" id="detailActionsBar">
+      <button class="btn-secondary" id="detailOpenBtn" style="display:none;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span id="detailOpenBtnLabel">Ouvrir</span></button>
       <button class="btn-secondary" id="detailDeleteBtn">Supprimer</button>
       <button class="btn-primary" id="detailEditBtn"><span id="detailEditBtnLabel">Modifier</span></button>
     </div>
@@ -1884,6 +1927,10 @@
       detailCover.style.backgroundImage = generatedGradient(resolveSpine(book));
     }
     detailModalOverlay.classList.add('open');
+    var modalCard = detailModalOverlay.querySelector('.modal');
+    if (modalCard) modalCard.scrollTop = 0;
+    var actionsBar = document.getElementById('detailActionsBar');
+    if (actionsBar) actionsBar.scrollLeft = 0;
   }
 
   function closeDetail() { detailModalOverlay.classList.remove('open'); detailId = null; }
@@ -1938,11 +1985,12 @@
   function openFileBook(id, btn) {
     var book = library.find(function (b) { return b.id === id; });
     if (!book) return;
-    var originalLabel = btn.textContent;
-    btn.textContent = t().opening;
+    var labelEl = (btn && btn.querySelector('#detailOpenBtnLabel')) || btn;
+    var originalLabel = labelEl.textContent;
+    labelEl.textContent = t().opening;
     btn.disabled = true;
     resolveAndOpenFile(id).then(function (status) {
-      btn.textContent = originalLabel;
+      labelEl.textContent = originalLabel;
       btn.disabled = false;
       if (status === 'opened') return;
       var safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(book.link) : (book.link && /^https?:\/\//i.test(book.link.trim()) ? book.link.trim() : '');
@@ -1982,9 +2030,9 @@
   document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
   detailModalOverlay.addEventListener('click', function (e) { if (e.target === detailModalOverlay) closeDetail(); });
 
-  detailOpenBtn.addEventListener('click', function (e) {
+  detailOpenBtn.addEventListener('click', function () {
     if (!detailId) return;
-    openFileBook(detailId, e.target);
+    openFileBook(detailId, detailOpenBtn);
   });
 
   detailDeleteBtn.addEventListener('click', function () {
