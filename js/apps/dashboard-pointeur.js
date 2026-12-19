@@ -13,6 +13,7 @@
     let tallyState = {};
     let namesState = {};
     let ptrMode = 'codes';
+    let ptrInputMode = 'dots';
     let ptrLocked = false;
     let currentStats = null;
     let ptrDirty = false;
@@ -32,6 +33,12 @@
         if (codesLbl) codesLbl.textContent = lang.ptrModeCodes;
         const namesLbl = document.getElementById('ptrModeNamesLabel');
         if (namesLbl) namesLbl.textContent = lang.ptrModeNames;
+        const inputDotsLbl = document.getElementById('ptrInputModeDotsLabel');
+        if (inputDotsLbl) inputDotsLbl.textContent = lang.ptrInputModeDots || 'Cocher';
+        const inputManualLbl = document.getElementById('ptrInputModeManualLabel');
+        if (inputManualLbl) inputManualLbl.textContent = lang.ptrInputModeManual || 'Saisie';
+        const decimalDistNoteEl = document.getElementById('ptrDecimalDistNote');
+        if (decimalDistNoteEl) decimalDistNoteEl.textContent = lang.ptrDecimalDistNote || '';
         const saisieTitleEl = document.getElementById('ptrSaisieTitleEl');
         if (saisieTitleEl) {
             saisieTitleEl.textContent = (ptrMode === 'names')
@@ -213,9 +220,30 @@
             .replace(/>/g, '&gt;');
     }
 
+    function parsePtrGrade(raw) {
+        if (raw === undefined || raw === null) return null;
+        const normalized = String(raw).trim().replace(',', '.');
+        if (!normalized) return null;
+        if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
+        const num = Number(normalized);
+        if (!Number.isFinite(num) || num < 0 || num > 20) return null;
+        return Math.round(num * 100) / 100;
+    }
+
+    function formatPtrGrade(val, padInt) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return '';
+        const rounded = Math.round(num * 100) / 100;
+        if (Number.isInteger(rounded)) {
+            return padInt ? rounded.toString().padStart(2, '0') : rounded.toString();
+        }
+        return rounded.toFixed(2).replace('.', ',');
+    }
+
     function ptrEmptyPointeurData() {
         return {
             mode: 'codes',
+            inputMode: 'dots',
             locked: false,
             totalPapers: 0,
             tallyState: {},
@@ -223,6 +251,10 @@
             noteCounts: null,
             countA: 0, countD: 0, countF: 0,
             numericCopiesCount: 0,
+            average: null,
+            minNote: null,
+            maxNote: null,
+            hasDecimalGrades: false,
             generatedAt: null
         };
     }
@@ -273,6 +305,16 @@
         dotRadios.forEach(radio => {
             radio.disabled = ptrLocked;
         });
+
+        const manualInputs = document.querySelectorAll('.copy-manual-grade-input');
+        manualInputs.forEach(input => {
+            input.readOnly = ptrLocked;
+        });
+
+        const specialBtns = document.querySelectorAll('.ptr-special-btn');
+        specialBtns.forEach(btn => {
+            btn.disabled = ptrLocked;
+        });
     }
 
     function togglePtrLock() {
@@ -319,6 +361,23 @@
 
         updateCodes();
         updatePointeurI18nLabels();
+    }
+
+    function setPtrInputMode(mode) {
+        if (ptrLocked) {
+            const dotsRadio = document.getElementById('ptrInputModeDotsRadio');
+            const manualRadio = document.getElementById('ptrInputModeManualRadio');
+            if (dotsRadio && manualRadio) {
+                if (ptrInputMode === 'manual') manualRadio.checked = true;
+                else dotsRadio.checked = true;
+            }
+            return;
+        }
+        const normalizedMode = (mode === 'manual') ? 'manual' : 'dots';
+        if (ptrInputMode === normalizedMode) return;
+        ptrInputMode = normalizedMode;
+        ptrSetDirty();
+        updateCodes();
     }
 
     function setStudentName(index, val) {
@@ -371,6 +430,7 @@
         const data = (ev && ev.pointeurData) ? ev.pointeurData : ptrEmptyPointeurData();
 
         ptrMode = (data && data.mode === 'names') ? 'names' : 'codes';
+        ptrInputMode = (data && data.inputMode === 'manual') ? 'manual' : 'dots';
         ptrLocked = !!(data && data.locked);
         tallyState = data.tallyState ? JSON.parse(JSON.stringify(data.tallyState)) : {};
         namesState = data.namesState ? JSON.parse(JSON.stringify(data.namesState)) : {};
@@ -384,6 +444,16 @@
                 namesRadio.checked = true;
             } else {
                 codesRadio.checked = true;
+            }
+        }
+
+        const dotsRadio = document.getElementById('ptrInputModeDotsRadio');
+        const manualRadio = document.getElementById('ptrInputModeManualRadio');
+        if (dotsRadio && manualRadio) {
+            if (ptrInputMode === 'manual') {
+                manualRadio.checked = true;
+            } else {
+                dotsRadio.checked = true;
             }
         }
 
@@ -422,6 +492,7 @@
         tallyState = {};
         namesState = {};
         ptrMode = 'codes';
+        ptrInputMode = 'dots';
         ptrLocked = false;
         updatePtrLockUI();
         ptrClearDirty();
@@ -451,35 +522,74 @@
             let numStr = currentNum.toString().padStart(padLength, '0');
             let codeText = `${initials}${numStr}`.toUpperCase();
 
-            let notesHTML = "";
+            const currentVal = tallyState[i];
+            const isNumericVal = typeof currentVal === 'number' && Number.isFinite(currentVal);
+            const isDecimalVal = isNumericVal && !Number.isInteger(currentVal);
             const lockDisabled = ptrLocked ? 'disabled' : '';
-            for (let n = 0; n <= 20; n++) {
-                let noteStr = n.toString().padStart(2, '0');
-                let isChecked = tallyState[i] === n ? 'checked' : '';
-                notesHTML += `
-                    <label class="note-dot-label">
-                        <span class="note-num">${noteStr}</span>
-                        <input type="radio" class="dot-radio" name="grade_${i}" value="${n}" ${isChecked} ${lockDisabled} onchange="setGrade(${i}, ${n})">
-                    </label>
-                `;
-            }
+            const lockReadOnly = ptrLocked ? 'readonly' : '';
+            let rightColHTML = '';
 
-            const specials = ['A', 'D', 'F'];
-            specials.forEach(status => {
-                let isChecked = tallyState[i] === status ? 'checked' : '';
-                notesHTML += `
-                    <label class="note-dot-label">
-                        <span class="note-num" style="color:var(--dot-special);">${status}</span>
-                        <input type="radio" class="dot-radio special" name="grade_${i}" value="${status}" ${isChecked} ${lockDisabled} onchange="setGrade(${i}, '${status}')">
-                    </label>
+            if (ptrInputMode === 'manual') {
+                const inputVal = isNumericVal ? ptrEscapeHtml(formatPtrGrade(currentVal, false)) : '';
+                const manualPlaceholder = ptrEscapeHtml(lang.ptrManualGradePlaceholder || 'Ex: 14,50');
+                const specials = ['A', 'D', 'F'];
+                const specialBtnsHTML = specials.map(status => {
+                    const activeCls = currentVal === status ? ' active' : '';
+                    return `<button type="button" class="ptr-special-btn${activeCls}" data-ptr-special="${status}" ${lockDisabled} onclick="toggleSpecialGrade(${i}, '${status}')">${status}</button>`;
+                }).join('');
+
+                rightColHTML = `
+                    <div class="copy-manual-container" data-manual-row="${i}">
+                        <div class="copy-manual-input-wrap">
+                            <input type="text" inputmode="decimal" autocomplete="off"
+                                class="copy-manual-grade-input"
+                                data-manual-grade-index="${i}"
+                                value="${inputVal}"
+                                placeholder="${manualPlaceholder}"
+                                ${lockReadOnly}
+                                oninput="handleManualGradeInput(${i}, this)"
+                                onblur="handleManualGradeBlur(${i}, this)"
+                                onkeydown="handleManualGradeKeydown(event, ${i})" />
+                            <span class="copy-manual-unit">/ 20</span>
+                        </div>
+                        <div class="copy-manual-specials">${specialBtnsHTML}</div>
+                    </div>
                 `;
-            });
+            } else {
+                let notesHTML = "";
+                for (let n = 0; n <= 20; n++) {
+                    let noteStr = n.toString().padStart(2, '0');
+                    let isChecked = currentVal === n ? 'checked' : '';
+                    notesHTML += `
+                        <label class="note-dot-label">
+                            <span class="note-num">${noteStr}</span>
+                            <input type="radio" class="dot-radio" name="grade_${i}" value="${n}" ${isChecked} ${lockDisabled} onchange="setGrade(${i}, ${n})">
+                        </label>
+                    `;
+                }
+
+                const specials = ['A', 'D', 'F'];
+                specials.forEach(status => {
+                    let isChecked = currentVal === status ? 'checked' : '';
+                    notesHTML += `
+                        <label class="note-dot-label">
+                            <span class="note-num" style="color:var(--dot-special);">${status}</span>
+                            <input type="radio" class="dot-radio special" name="grade_${i}" value="${status}" ${isChecked} ${lockDisabled} onchange="setGrade(${i}, '${status}')">
+                        </label>
+                    `;
+                });
+
+                const decimalBadgeHTML = isDecimalVal
+                    ? `<span class="ptr-decimal-badge" title="${ptrEscapeHtml(lang.ptrDecimalBadgeTitle || 'Note décimale saisie en mode Saisie')}">${formatPtrGrade(currentVal, false)}</span>`
+                    : '';
+
+                rightColHTML = `${decimalBadgeHTML}<div class="copy-notes-container">${notesHTML}</div>`;
+            }
 
             let leftColHTML = '';
             if (ptrMode === 'names') {
                 const currentName = namesState[i] !== undefined ? ptrEscapeHtml(namesState[i]) : '';
                 const placeholder = lang.ptrStudentNamePlaceholder || "Nom de l'élève";
-                const lockReadOnly = ptrLocked ? 'readonly' : '';
                 leftColHTML = `
                     <div class="copy-name-box">
                         <span class="copy-code-num">${numStr}</span>
@@ -493,7 +603,7 @@
             codesHTML += `
                 <div class="copy-row">
                     ${leftColHTML}
-                    <div class="copy-notes-container">${notesHTML}</div>
+                    ${rightColHTML}
                 </div>
             `;
         }
@@ -513,6 +623,122 @@
     function setGrade(index, note) {
         if (ptrLocked) return;
         tallyState[index] = note;
+        // Remove stale decimal badge on this row when user picks an integer dot or special
+        const row = document.querySelector(`input[name="grade_${index}"]`)?.closest('.copy-row');
+        if (row) {
+            const badge = row.querySelector('.ptr-decimal-badge');
+            if (badge) badge.remove();
+        }
+        ptrSetDirty();
+        updateStatistics();
+    }
+
+    function clearRowSpecialButtons(index) {
+        const container = document.querySelector(`[data-manual-row="${index}"]`);
+        if (!container) return;
+        container.querySelectorAll('.ptr-special-btn').forEach(btn => btn.classList.remove('active'));
+    }
+
+    function handleManualGradeInput(index, el) {
+        if (ptrLocked || !el) return;
+        const lang = i18n[appState.lang];
+        const raw = el.value.trim();
+
+        if (!raw) {
+            el.classList.remove('is-invalid');
+            el.title = '';
+            clearRowSpecialButtons(index);
+            if (tallyState[index] !== undefined) {
+                delete tallyState[index];
+                ptrSetDirty();
+                updateStatistics();
+            }
+            return;
+        }
+
+        // Allow intermediate typing like "14," or "14." without flashing red
+        if (/^\d{1,2}[.,]$/.test(raw)) {
+            el.classList.remove('is-invalid');
+            el.title = '';
+            return;
+        }
+
+        const parsed = parsePtrGrade(raw);
+        if (parsed === null) {
+            el.classList.add('is-invalid');
+            el.title = lang.ptrManualGradeInvalid || 'Entrez une note entre 0 et 20 (ex: 14,50)';
+            return;
+        }
+
+        el.classList.remove('is-invalid');
+        el.title = '';
+        clearRowSpecialButtons(index);
+        tallyState[index] = parsed;
+        ptrSetDirty();
+        updateStatistics();
+    }
+
+    function handleManualGradeBlur(index, el) {
+        if (ptrLocked || !el) return;
+        const lang = i18n[appState.lang];
+        const raw = el.value.trim();
+
+        if (!raw) {
+            el.classList.remove('is-invalid');
+            el.title = '';
+            return;
+        }
+
+        const parsed = parsePtrGrade(raw);
+        if (parsed === null) {
+            el.classList.add('is-invalid');
+            el.title = lang.ptrManualGradeInvalid || 'Entrez une note entre 0 et 20 (ex: 14,50)';
+            return;
+        }
+
+        el.classList.remove('is-invalid');
+        el.title = '';
+        clearRowSpecialButtons(index);
+        tallyState[index] = parsed;
+        el.value = formatPtrGrade(parsed, false);
+        updateStatistics();
+    }
+
+    function handleManualGradeKeydown(e, index) {
+        if (e.key === 'Enter' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = document.querySelector(`.copy-manual-grade-input[data-manual-grade-index="${index + 1}"]`);
+            if (next) { next.focus(); next.select(); }
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prev = document.querySelector(`.copy-manual-grade-input[data-manual-grade-index="${index - 1}"]`);
+            if (prev) { prev.focus(); prev.select(); }
+        }
+    }
+
+    function toggleSpecialGrade(index, status) {
+        if (ptrLocked) return;
+        const container = document.querySelector(`[data-manual-row="${index}"]`);
+        const isAlreadyActive = tallyState[index] === status;
+
+        if (isAlreadyActive) {
+            delete tallyState[index];
+        } else {
+            tallyState[index] = status;
+        }
+
+        if (container) {
+            const input = container.querySelector('.copy-manual-grade-input');
+            if (input && !isAlreadyActive) {
+                input.value = '';
+                input.classList.remove('is-invalid');
+                input.title = '';
+            }
+            container.querySelectorAll('.ptr-special-btn').forEach(btn => {
+                btn.classList.toggle('active', !isAlreadyActive && btn.dataset.ptrSpecial === status);
+            });
+        }
+
         ptrSetDirty();
         updateStatistics();
     }
@@ -520,12 +746,14 @@
     function updateStatistics() {
         const totalPapers = parseInt(document.getElementById('h_total_papers').value) || 0;
         let totalCopiesPointed = 0;
+        let numericCopiesCount = 0;
         let sumNotes = 0;
         let minNote = 21;
         let maxNote = -1;
         let countA = 0;
         let countD = 0;
         let countF = 0;
+        let hasDecimalGrades = false;
 
         let noteCounts = {};
         for (let n = 0; n <= 20; n++) {
@@ -533,19 +761,27 @@
         }
 
         for (let i = 0; i < totalPapers; i++) {
-            if (tallyState[i] !== undefined && tallyState[i] !== null) {
+            if (tallyState[i] !== undefined && tallyState[i] !== null && tallyState[i] !== '') {
                 let val = tallyState[i];
-                totalCopiesPointed++;
 
                 if (val === 'A') {
+                    totalCopiesPointed++;
                     countA++;
                 } else if (val === 'D') {
+                    totalCopiesPointed++;
                     countD++;
                 } else if (val === 'F') {
+                    totalCopiesPointed++;
                     countF++;
                 } else {
-                    let note = parseInt(val, 10);
-                    noteCounts[note]++;
+                    let note = Number(val);
+                    if (!Number.isFinite(note) || note < 0 || note > 20) continue;
+                    note = Math.round(note * 100) / 100;
+                    totalCopiesPointed++;
+                    numericCopiesCount++;
+                    if (!Number.isInteger(note)) hasDecimalGrades = true;
+                    const bucket = Math.min(20, Math.max(0, Math.floor(note)));
+                    noteCounts[bucket]++;
                     sumNotes += note;
                     if (note < minNote) minNote = note;
                     if (note > maxNote) maxNote = note;
@@ -553,16 +789,23 @@
             }
         }
 
-        const numericCopiesCount = totalCopiesPointed - (countA + countD + countF);
         const hasNumericCopies = numericCopiesCount > 0;
+        const average = hasNumericCopies ? (sumNotes / numericCopiesCount) : null;
 
         document.getElementById('stat-total').innerText = totalCopiesPointed;
-        document.getElementById('stat-moyenne').innerText = hasNumericCopies ? (sumNotes / numericCopiesCount).toFixed(2) : "0.00";
-        document.getElementById('stat-min').innerText = hasNumericCopies ? minNote.toString().padStart(2, '0') : "-";
-        document.getElementById('stat-max').innerText = hasNumericCopies ? maxNote.toString().padStart(2, '0') : "-";
+        document.getElementById('stat-moyenne').innerText = hasNumericCopies ? average.toFixed(2) : "0.00";
+        document.getElementById('stat-min').innerText = hasNumericCopies ? formatPtrGrade(minNote, true) : "-";
+        document.getElementById('stat-max').innerText = hasNumericCopies ? formatPtrGrade(maxNote, true) : "-";
         document.getElementById('stat-count-A').innerText = countA;
         document.getElementById('stat-count-D').innerText = countD;
         document.getElementById('stat-count-F').innerText = countF;
+
+        const distLang = i18n[appState.lang];
+        const decimalNoteEl = document.getElementById('ptrDecimalDistNote');
+        if (decimalNoteEl) {
+            decimalNoteEl.textContent = distLang.ptrDecimalDistNote || '';
+            decimalNoteEl.style.display = hasDecimalGrades ? 'block' : 'none';
+        }
 
         let col1HTML = "";
         let col2HTML = "";
@@ -576,7 +819,6 @@
             let noteStr = n.toString().padStart(2, '0');
             col2HTML += `<div class="dist-item">Note ${noteStr}/20 : <span id="stat-count-${n}">${noteCounts[n]}</span></div>`;
         }
-        const distLang = i18n[appState.lang];
         col2HTML += `<div class="dist-item">${distLang.ptrStatAbsent} : <span class="special-count" id="stat-dist-A">${countA}</span></div>`;
         col2HTML += `<div class="dist-item">${distLang.ptrStatDispense} : <span class="special-count" id="stat-dist-D">${countD}</span></div>`;
         col2HTML += `<div class="dist-item">${distLang.ptrStatFraude} : <span class="special-count" id="stat-dist-F">${countF}</span></div>`;
@@ -584,7 +826,18 @@
         document.getElementById('distribution-grid').innerHTML =
             `<div class="distribution-col">${col1HTML}</div><div class="distribution-col">${col2HTML}</div>`;
 
-        currentStats = { noteCounts, countA, countD, countF, totalCopiesPointed, numericCopiesCount };
+        currentStats = {
+            noteCounts,
+            countA,
+            countD,
+            countF,
+            totalCopiesPointed,
+            numericCopiesCount,
+            average,
+            minNote: hasNumericCopies ? minNote : null,
+            maxNote: hasNumericCopies ? maxNote : null,
+            hasDecimalGrades
+        };
     }
 
     function generateStatistics() {
@@ -597,6 +850,7 @@
 
         ev.pointeurData = {
             mode: ptrMode,
+            inputMode: ptrInputMode,
             locked: ptrLocked,
             totalPapers: totalPapers,
             tallyState: JSON.parse(JSON.stringify(tallyState)),
@@ -607,6 +861,10 @@
             countF: currentStats.countF,
             totalCopiesPointed: currentStats.totalCopiesPointed,
             numericCopiesCount: currentStats.numericCopiesCount,
+            average: currentStats.average,
+            minNote: currentStats.minNote,
+            maxNote: currentStats.maxNote,
+            hasDecimalGrades: currentStats.hasDecimalGrades,
             generatedAt: new Date().toISOString()
         };
 
@@ -707,7 +965,7 @@
                 const val = tallyState[i];
                 let gradeHtml = '';
                 if (typeof val === 'number') {
-                    gradeHtml = `<strong>${val}</strong> / 20`;
+                    gradeHtml = `<strong>${formatPtrGrade(val, false)}</strong> / 20`;
                 } else if (val === 'A') {
                     gradeHtml = `<span class="ptr-print-badge-special">A (${lang.ptrSpecialAbsent})</span>`;
                 } else if (val === 'D') {
@@ -851,6 +1109,9 @@
     Chart.register(ptrAverageLinePlugin);
 
     function ptrComputeAverage(stats) {
+        if (stats && typeof stats.average === 'number' && Number.isFinite(stats.average)) {
+            return stats.average;
+        }
         let sum = 0, count = 0;
         for (let n = 0; n <= 20; n++) {
             const c = stats.noteCounts[n] || 0;
@@ -1034,10 +1295,15 @@
     global.openPointeurModal = openPointeurModal;
     global.closePointeurModal = closePointeurModal;
     global.setPtrMode = setPtrMode;
+    global.setPtrInputMode = setPtrInputMode;
     global.setStudentName = setStudentName;
     global.togglePtrLock = togglePtrLock;
     global.syncPointeurWithRoster = syncPointeurWithRoster;
     global.setGrade = setGrade;
+    global.handleManualGradeInput = handleManualGradeInput;
+    global.handleManualGradeBlur = handleManualGradeBlur;
+    global.handleManualGradeKeydown = handleManualGradeKeydown;
+    global.toggleSpecialGrade = toggleSpecialGrade;
     global.updateCodes = updateCodes;
     global.updateStatistics = updateStatistics;
     global.generateStatistics = generateStatistics;
@@ -1065,10 +1331,15 @@
         openPointeurModal,
         closePointeurModal,
         setPtrMode,
+        setPtrInputMode,
         setStudentName,
         togglePtrLock,
         syncPointeurWithRoster,
         setGrade,
+        handleManualGradeInput,
+        handleManualGradeBlur,
+        handleManualGradeKeydown,
+        toggleSpecialGrade,
         updateCodes,
         updateStatistics,
         generateStatistics,

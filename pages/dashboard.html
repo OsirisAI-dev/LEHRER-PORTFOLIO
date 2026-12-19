@@ -1345,10 +1345,102 @@
         }
 
         .codes-panel { margin-bottom: 20px; padding: 15px; background: var(--grid-bg); border: 1px solid var(--border-color); border-radius: 5px; overflow-x: hidden; }
-        .codes-panel h3 { margin-top: 0; margin-bottom: 15px; font-size: 1.1em; border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: var(--text-color); }
+        .codes-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 15px; }
+        .codes-panel-header h3 { margin: 0; font-size: 1.1em; border-bottom: none; padding-bottom: 0; color: var(--text-color); }
         .codes-list { display: flex; flex-direction: column; gap: 12px; }
         .copy-row { display: flex; align-items: center; background: var(--bg-color); padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 4px; gap: 10px; max-width: 100%; box-sizing: border-box; }
-        .copy-notes-container { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; flex-grow: 1; flex-shrink: 1; min-width: 0; scrollbar-width: thin; }
+        .copy-notes-container { display: flex; gap: 8px; overflow-x: auto; padding: 2px 4px 6px 2px; flex-grow: 1; flex-shrink: 1; min-width: 0; scrollbar-width: thin; align-items: center; }
+        .ptr-decimal-badge {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            padding: 2px 7px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 0.78em;
+            font-weight: 700;
+            color: var(--dot-checked);
+            background: rgba(39, 174, 96, 0.12);
+            border: 1px solid var(--dot-checked);
+            white-space: nowrap;
+        }
+        .copy-manual-container {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-grow: 1;
+            min-width: 0;
+        }
+        .copy-manual-input-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .copy-manual-grade-input {
+            width: 108px;
+            padding: 6px 9px;
+            font-family: monospace;
+            font-size: 1em;
+            font-weight: 700;
+            text-align: center;
+            border: 1.5px solid var(--border-color);
+            border-radius: 5px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .copy-manual-grade-input:focus {
+            border-color: var(--dot-checked);
+            box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.2);
+        }
+        .copy-manual-grade-input.is-invalid {
+            border-color: var(--dot-special) !important;
+            box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.2) !important;
+        }
+        .copy-manual-unit {
+            font-size: 0.88em;
+            font-weight: 700;
+            color: var(--text-color);
+            opacity: 0.75;
+            white-space: nowrap;
+        }
+        .copy-manual-specials {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ptr-special-btn {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 15px;
+            border: 1.5px solid var(--accent-color);
+            background: var(--dot-color);
+            color: var(--dot-special);
+            font-size: 0.82em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+        .ptr-special-btn:hover {
+            border-color: var(--dot-special);
+            background: rgba(231, 76, 60, 0.12);
+        }
+        .ptr-special-btn.active {
+            background: var(--dot-special);
+            border-color: var(--dot-special);
+            color: #ffffff;
+        }
+        .ptr-decimal-dist-note {
+            margin: -4px 0 8px 0;
+            font-size: 0.78em;
+            color: var(--text-color);
+            opacity: 0.72;
+            font-style: italic;
+        }
         .note-dot-label { display: flex; flex-direction: column; align-items: center; font-size: 0.75em; cursor: pointer; min-width: 24px; }
         .note-num { margin-bottom: 4px; font-weight: bold; color: var(--text-color); }
         .dot-radio { appearance: none; width: 18px; height: 18px; border: 2px solid var(--accent-color); border-radius: 50%; cursor: pointer; background-color: var(--dot-color); transition: all 0.2s; margin: 0; }
@@ -1543,10 +1635,17 @@
             pointer-events: none;
         }
 
-        #pointeurModal.ptr-locked .copy-name-input {
+        #pointeurModal.ptr-locked .copy-name-input,
+        #pointeurModal.ptr-locked .copy-manual-grade-input {
             cursor: not-allowed !important;
             background-color: var(--grid-bg);
             opacity: 0.85;
+        }
+
+        #pointeurModal.ptr-locked .ptr-special-btn {
+            cursor: not-allowed !important;
+            opacity: 0.65;
+            pointer-events: none;
         }
 
         #pointeurModal.ptr-locked .ptr-mode-selector {
@@ -1606,6 +1705,9 @@
             #pointeurModal .ptr-mode-selector { gap: 10px; font-size: 0.82rem; padding: 2px 8px; }
             #pointeurModal .copy-name-box { min-width: 140px; max-width: 170px; }
             #pointeurModal .copy-name-input { font-size: 0.82em; padding: 3px 6px; }
+            #pointeurModal .copy-manual-grade-input { width: 92px; padding: 4px 6px; font-size: 0.9em; }
+            #pointeurModal .copy-manual-container { gap: 6px; }
+            #pointeurModal .ptr-special-btn { min-width: 26px; height: 26px; padding: 0 6px; font-size: 0.78em; }
         }
 
         /* --- PDF Notes Page & Prompt Modal Styling --- */
@@ -2098,7 +2200,21 @@
             </div>
 
             <div class="codes-panel" id="codes-panel">
-                <h3 id="ptrSaisieTitleEl">Saisie des Notes par Copie</h3>
+                <div class="codes-panel-header">
+                    <h3 id="ptrSaisieTitleEl">Saisie des Notes par Copie</h3>
+                    <div class="ptr-mode-selector" id="ptrInputModeSelector">
+                        <label class="ptr-mode-opt">
+                            <input type="radio" id="ptrInputModeDotsRadio" name="ptrInputModeRadio" value="dots" checked onchange="setPtrInputMode('dots')">
+                            <span class="ptr-mode-dot"></span>
+                            <span id="ptrInputModeDotsLabel">Cocher</span>
+                        </label>
+                        <label class="ptr-mode-opt">
+                            <input type="radio" id="ptrInputModeManualRadio" name="ptrInputModeRadio" value="manual" onchange="setPtrInputMode('manual')">
+                            <span class="ptr-mode-dot"></span>
+                            <span id="ptrInputModeManualLabel">Saisie</span>
+                        </label>
+                    </div>
+                </div>
                 <div class="codes-list" id="codes-list"></div>
             </div>
 
@@ -2132,6 +2248,7 @@
 
                 <div class="grades-distribution">
                     <h4 id="ptrDistributionTitleEl">Nombre de copies par Note (0 à 20) :</h4>
+                    <div class="ptr-decimal-dist-note" id="ptrDecimalDistNote" style="display:none;"></div>
                     <div class="distribution-grid" id="distribution-grid"></div>
                 </div>
 
@@ -2489,6 +2606,12 @@
             ptrTitle: 'Notes',
             ptrModeCodes: 'Par codes',
             ptrModeNames: 'Par noms',
+            ptrInputModeDots: 'Cocher',
+            ptrInputModeManual: 'Saisie',
+            ptrManualGradePlaceholder: 'Ex: 14,50',
+            ptrManualGradeInvalid: 'Entrez une note entre 0 et 20 (ex: 14,50)',
+            ptrDecimalDistNote: 'Notes décimales regroupées par tranche entière.',
+            ptrDecimalBadgeTitle: 'Note décimale saisie en mode Saisie',
             ptrStudentNamePlaceholder: "Nom de l'élève",
             ptrSaisieTitleCodes: 'Saisie des Notes par Copie (Codes)',
             ptrSaisieTitleNames: 'Saisie des Notes par Élève (Noms)',
@@ -2650,6 +2773,12 @@
             ptrTitle: 'Noten',
             ptrModeCodes: 'Nach Codes',
             ptrModeNames: 'Nach Namen',
+            ptrInputModeDots: 'Ankreuzen',
+            ptrInputModeManual: 'Eingabe',
+            ptrManualGradePlaceholder: 'Bsp: 14,50',
+            ptrManualGradeInvalid: 'Bitte eine Note zwischen 0 und 20 eingeben (Bsp: 14,50)',
+            ptrDecimalDistNote: 'Dezimalnoten nach ganzer Stufe gruppiert.',
+            ptrDecimalBadgeTitle: 'Dezimalnote im Modus Eingabe erfasst',
             ptrStudentNamePlaceholder: 'Name des Schülers',
             ptrSaisieTitleCodes: 'Noteneingabe pro Arbeit (Codes)',
             ptrSaisieTitleNames: 'Noteneingabe pro Schüler (Namen)',
@@ -2779,6 +2908,7 @@
                         ev.pointeurData = null;
                     } else {
                         if (!ev.pointeurData.mode) ev.pointeurData.mode = 'codes';
+                        if (ev.pointeurData.inputMode !== 'manual') ev.pointeurData.inputMode = 'dots';
                         if (!ev.pointeurData.namesState || typeof ev.pointeurData.namesState !== 'object') ev.pointeurData.namesState = {};
                         if (typeof ev.pointeurData.locked !== 'boolean') ev.pointeurData.locked = false;
                     }
