@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' http: https://bytebin.lucko.me data: blob:; object-src 'none'; base-uri 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Cahier de Notes Pro – Accueil Word &amp; Grille Excel</title>
   <link rel="manifest" href="../manifest.json" />
@@ -3781,7 +3782,7 @@
         } else if (ext === 'pdf') {
           if (!window.pdfjsLib) throw new Error('PDF.js local indisponible.');
           const arrayBuffer = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
           let fullText = '';
           const maxPages = Math.min(pdf.numPages || 0, 20);
           for (let p = 1; p <= maxPages; p++) {

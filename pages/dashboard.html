@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://bytebin.lucko.me https://0.peerjs.com wss://0.peerjs.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';">
 <link rel="manifest" href="../manifest.json">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mon Tableau de Bord Scolaire</title>
@@ -2383,8 +2385,31 @@
         if (/^https?:\/\//i.test(s) || /^(\.\.?\/)?[a-zA-Z0-9_.\-\/]+\.html(\?[^\s"'<>]*)?(#[^\s"'<>]*)?$/i.test(s)) return s;
         return '#';
     }
+    const MAX_DASH_JSON_BYTES = 10 * 1024 * 1024;
+    const MAX_DASH_IMG_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_IMG_MIMES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
+    const FORBIDDEN_DASH_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+    function stripDangerousKeys(val, depth) {
+        if (depth > 20 || val === null || typeof val !== 'object') return val;
+        if (Array.isArray(val)) return val.map(v => stripDangerousKeys(v, depth + 1));
+        const out = {};
+        Object.keys(val).forEach(k => {
+            if (FORBIDDEN_DASH_KEYS.has(k)) return;
+            out[k] = stripDangerousKeys(val[k], depth + 1);
+        });
+        return out;
+    }
+
+    function safeDataImageSrc(raw) {
+        const s = String(raw || '').trim();
+        if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(s)) return s;
+        return '';
+    }
+
     function safeCoverSrc(raw) {
         const s = String(raw || '').trim();
+        if (!s || /[\s"'<>\\]/.test(s)) return '';
         if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(s)) return s;
         if (/^https?:\/\//i.test(s) || /^\.\.?\//.test(s)) return s;
         return '';
@@ -2440,6 +2465,7 @@
         }, 2500);
 
         function onResult(ev) {
+            if (ev.source !== window.parent) return;
             if (!_isTrustedOrigin(ev.origin)) return;
             if (!ev.data || ev.data.type !== 'osirisNavigateToAppResult') return;
             window.removeEventListener('message', onResult);
@@ -2882,21 +2908,51 @@
         persistTimer = setTimeout(persistState, 400);
     }
 
-    function normalizeState(data) {
+    function normalizeState(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+        const data = stripDangerousKeys(raw, 0);
         if (!data || !Array.isArray(data.schools) || !data.schools.length) return null;
         data.lang = (data.lang === 'FR' || data.lang === 'DE') ? data.lang : 'FR';
         data.editMode = false;
         data.theme = data.theme === 'dark' ? 'dark' : 'light';
         data.font = ['default', 'serif', 'mono'].includes(data.font) ? data.font : 'default';
-        data.customBg = typeof data.customBg === 'string' ? data.customBg : null;
-        if (typeof data.activeSchoolIdx !== 'number') data.activeSchoolIdx = 0;
+        data.customBg = typeof data.customBg === 'string' ? (safeDataImageSrc(data.customBg) || null) : null;
+        if (!Number.isInteger(data.activeSchoolIdx) || data.activeSchoolIdx < 0 || data.activeSchoolIdx >= data.schools.length) {
+            data.activeSchoolIdx = 0;
+        }
         data.schools.forEach(sch => {
-            if (typeof sch.activeClassIdx !== 'number') sch.activeClassIdx = 0;
+            if (!sch || typeof sch !== 'object') return;
+            sch.name = typeof sch.name === 'string' ? sch.name.slice(0, 160) : '';
+            sch.logo = typeof sch.logo === 'string' ? (safeCoverSrc(sch.logo) || null) : null;
             if (!Array.isArray(sch.classes)) sch.classes = [];
+            if (!Number.isInteger(sch.activeClassIdx) || sch.activeClassIdx < 0 || sch.activeClassIdx >= sch.classes.length) {
+                sch.activeClassIdx = 0;
+            }
             sch.classes.forEach(cls => {
+                if (!cls || typeof cls !== 'object') return;
+                cls.name = typeof cls.name === 'string' ? cls.name.slice(0, 120) : '';
                 if (!Array.isArray(cls.subjects)) cls.subjects = [];
+                cls.subjects.forEach(subj => {
+                    if (!subj || typeof subj !== 'object') return;
+                    subj.name = typeof subj.name === 'string' ? subj.name.slice(0, 120) : '';
+                    if (!Array.isArray(subj.books)) subj.books = [];
+                    subj.books.forEach(bk => {
+                        if (!bk || typeof bk !== 'object') return;
+                        bk.coverImg = typeof bk.coverImg === 'string' ? (safeCoverSrc(bk.coverImg) || null) : null;
+                        bk.libraryLink = safeDashHref(bk.libraryLink || 'library.html');
+                        bk.themesTotal = Math.min(20, Math.max(0, parseInt(bk.themesTotal, 10) || 0));
+                        bk.lessonsTotal = Math.min(20, Math.max(0, parseInt(bk.lessonsTotal, 10) || 0));
+                        if (!Array.isArray(bk.themesChecked)) bk.themesChecked = [];
+                        if (!Array.isArray(bk.lessonsChecked)) bk.lessonsChecked = [];
+                        while (bk.themesChecked.length < bk.themesTotal) bk.themesChecked.push(false);
+                        while (bk.lessonsChecked.length < bk.lessonsTotal) bk.lessonsChecked.push(false);
+                        bk.themesChecked = bk.themesChecked.slice(0, bk.themesTotal).map(Boolean);
+                        bk.lessonsChecked = bk.lessonsChecked.slice(0, bk.lessonsTotal).map(Boolean);
+                    });
+                });
                 if (!Array.isArray(cls.evaluations)) cls.evaluations = [];
-                if (typeof cls.extListUrl !== 'string') cls.extListUrl = '';
+                const safeExt = typeof cls.extListUrl === 'string' ? safeDashHref(cls.extListUrl) : '';
+                cls.extListUrl = safeExt === '#' ? '' : safeExt;
                 if (typeof cls.showExtInput !== 'boolean') cls.showExtInput = true;
                 if (!Array.isArray(cls.students)) cls.students = [];
                 if (cls.effectif === undefined || cls.effectif === null) cls.effectif = '';
@@ -2910,7 +2966,9 @@
                         if (!ev.pointeurData.mode) ev.pointeurData.mode = 'codes';
                         if (ev.pointeurData.inputMode !== 'manual') ev.pointeurData.inputMode = 'dots';
                         if (!ev.pointeurData.namesState || typeof ev.pointeurData.namesState !== 'object') ev.pointeurData.namesState = {};
+                        if (!ev.pointeurData.tallyState || typeof ev.pointeurData.tallyState !== 'object') ev.pointeurData.tallyState = {};
                         if (typeof ev.pointeurData.locked !== 'boolean') ev.pointeurData.locked = false;
+                        ev.pointeurData.totalPapers = Math.min(500, Math.max(0, parseInt(ev.pointeurData.totalPapers, 10) || 0));
                     }
                     if (typeof ev.id !== 'string' || !ev.id) ev.id = 'ev_' + Date.now() + '_' + evIdx;
                 });
@@ -2975,14 +3033,16 @@
         const file = e.target.files[0];
         const lang = i18n[appState.lang];
         if (!file) return;
-        if (!file.type.startsWith('image/')) {
+        if (!ALLOWED_IMG_MIMES.has((file.type || '').toLowerCase()) || file.size > MAX_DASH_IMG_BYTES) {
             alert(lang.bgImportError);
             e.target.value = '';
             return;
         }
         const reader = new FileReader();
         reader.onload = function(evt) {
-            appState.customBg = evt.target.result;
+            const safeBg = safeDataImageSrc(evt.target.result);
+            if (!safeBg) { alert(lang.bgImportError); return; }
+            appState.customBg = safeBg;
             applyCustomBackground();
             persistState();
         };
@@ -3002,8 +3062,9 @@
     function applyCustomBackground() {
         const lang = i18n[appState.lang];
         const btn = document.getElementById('bgToggleBtn');
-        if (appState.customBg) {
-            document.body.style.backgroundImage = `url("${appState.customBg}")`;
+        const safeBg = safeDataImageSrc(appState.customBg);
+        if (safeBg) {
+            document.body.style.backgroundImage = `url("${safeBg}")`;
             document.body.classList.add('custom-bg-active');
             if (btn) btn.title = lang.bgClearTitle;
         } else {
@@ -3015,14 +3076,18 @@
 
     function getActiveSchool() {
         if (!appState.schools.length) return null;
-        if (appState.activeSchoolIdx >= appState.schools.length) appState.activeSchoolIdx = 0;
+        if (!Number.isInteger(appState.activeSchoolIdx) || appState.activeSchoolIdx < 0 || appState.activeSchoolIdx >= appState.schools.length) {
+            appState.activeSchoolIdx = 0;
+        }
         return appState.schools[appState.activeSchoolIdx];
     }
 
     function getActiveClass() {
         const school = getActiveSchool();
         if (!school || !school.classes.length) return null;
-        if (school.activeClassIdx >= school.classes.length) school.activeClassIdx = 0;
+        if (!Number.isInteger(school.activeClassIdx) || school.activeClassIdx < 0 || school.activeClassIdx >= school.classes.length) {
+            school.activeClassIdx = 0;
+        }
         return school.classes[school.activeClassIdx];
     }
 
@@ -3388,13 +3453,14 @@
             };
 
             const fileId = `schoolLogoFile_${sIdx}`;
+            const safeLogo = safeCoverSrc(sch.logo);
             pill.innerHTML = `
-                <input type="file" id="${fileId}" accept="image/*" style="display:none;" onchange="handleSchoolLogoUpload(event, ${sIdx})">
-                <div class="school-logo-btn" ${appState.editMode ? `onclick="document.getElementById('${fileId}').click()"` : ''} title="${lang.changeLogoTitle}">
-                    <div>${sch.logo ? `<img src="${sch.logo}" alt="Logo">` : SCHOOL_ICON_SVG}</div>
+                <input type="file" id="${fileId}" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="handleSchoolLogoUpload(event, ${sIdx})">
+                <div class="school-logo-btn" ${appState.editMode ? `onclick="document.getElementById('${fileId}').click()"` : ''} title="${escDashHtml(lang.changeLogoTitle)}">
+                    <div>${safeLogo ? `<img src="${escDashHtml(safeLogo)}" alt="Logo">` : SCHOOL_ICON_SVG}</div>
                 </div>
-                <input type="text" class="editable-input" value="${sch.name}" ${appState.editMode ? '' : 'readonly'} oninput="appState.schools[${sIdx}].name=this.value" placeholder="${lang.schoolNamePlaceholder}">
-                ${appState.editMode && appState.schools.length > 1 ? `<button class="delete-btn" onclick="removeSchool(${sIdx})" title="${lang.deleteSchoolTitle}">&times;</button>` : ''}
+                <input type="text" class="editable-input" value="${escDashHtml(sch.name)}" ${appState.editMode ? '' : 'readonly'} oninput="appState.schools[${sIdx}].name=this.value" placeholder="${escDashHtml(lang.schoolNamePlaceholder)}">
+                ${appState.editMode && appState.schools.length > 1 ? `<button class="delete-btn" onclick="removeSchool(${sIdx})" title="${escDashHtml(lang.deleteSchoolTitle)}">&times;</button>` : ''}
             `;
             container.appendChild(pill);
         });
@@ -3449,15 +3515,25 @@
 
     function handleSchoolLogoUpload(e, sIdx) {
         const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                appState.schools[sIdx].logo = evt.target.result;
+        if (!file) return;
+        const lang = i18n[appState.lang];
+        if (!ALLOWED_IMG_MIMES.has((file.type || '').toLowerCase()) || file.size > MAX_DASH_IMG_BYTES) {
+            alert(lang.bgImportError);
+            e.target.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const safeLogo = safeDataImageSrc(evt.target.result);
+            if (!safeLogo) { alert(lang.bgImportError); return; }
+            if (appState.schools[sIdx]) {
+                appState.schools[sIdx].logo = safeLogo;
                 renderSchools();
                 persistState();
-            };
-            reader.readAsDataURL(file);
-        }
+            }
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
     }
 
     function renderClasses() {
@@ -3482,8 +3558,8 @@
             };
 
             chip.innerHTML = `
-                <input type="text" class="editable-input" value="${cls.name}" ${appState.editMode ? '' : 'readonly'} oninput="getActiveSchool().classes[${cIdx}].name=this.value; renderClassHeader();" style="width: 80px;" placeholder="${lang.classNamePlaceholder}">
-                ${appState.editMode && school.classes.length > 1 ? `<button class="delete-btn" onclick="removeClass(${cIdx})" title="${lang.deleteClassTitle}">&times;</button>` : ''}
+                <input type="text" class="editable-input" value="${escDashHtml(cls.name)}" ${appState.editMode ? '' : 'readonly'} oninput="getActiveSchool().classes[${cIdx}].name=this.value; renderClassHeader();" style="width: 80px;" placeholder="${escDashHtml(lang.classNamePlaceholder)}">
+                ${appState.editMode && school.classes.length > 1 ? `<button class="delete-btn" onclick="removeClass(${cIdx})" title="${escDashHtml(lang.deleteClassTitle)}">&times;</button>` : ''}
             `;
             container.appendChild(chip);
         });
@@ -3538,11 +3614,12 @@
         const anchor = document.getElementById('extListAnchor');
         if (!cls || !inputEl || !anchor) return;
 
-        const url = cls.extListUrl && cls.extListUrl.trim() ? cls.extListUrl.trim() : '';
-        inputEl.value = url;
+        const rawUrl = cls.extListUrl && cls.extListUrl.trim() ? cls.extListUrl.trim() : '';
+        inputEl.value = rawUrl;
         inputEl.style.display = cls.showExtInput ? 'inline-block' : 'none';
 
-        if (!url) {
+        const safeUrl = /^https?:\/\//i.test(rawUrl) && !/[\s"'<>\\]/.test(rawUrl) ? rawUrl : '';
+        if (!safeUrl) {
             anchor.style.display = 'none';
             anchor.removeAttribute('href');
             anchor.textContent = '';
@@ -3550,15 +3627,15 @@
         }
 
         anchor.style.display = 'inline';
-        anchor.href = url;
+        anchor.href = safeUrl;
 
-        let label = url;
+        let label = safeUrl;
         try {
-            label = new URL(url).hostname.replace(/^www\./, '');
+            label = new URL(safeUrl).hostname.replace(/^www\./, '');
         } catch (e) {
-            label = url;
+            label = safeUrl;
         }
-        anchor.textContent = label + ' ?';
+        anchor.textContent = label + ' ↗';
     }
 
     function updateExtListUrl(value) {
@@ -3618,7 +3695,8 @@
         numInput.className = 'num-input-ctrl';
         numInput.value = book[totalKey];
         numInput.onchange = (e) => {
-            const val = parseInt(e.target.value) || 0;
+            const val = Math.min(20, Math.max(0, parseInt(e.target.value, 10) || 0));
+            e.target.value = val;
             book[totalKey] = val;
             while (book[checkedKey].length < val) book[checkedKey].push(false);
             book[checkedKey] = book[checkedKey].slice(0, val);
@@ -3709,8 +3787,8 @@
             header.className = 'subject-header';
             header.innerHTML = `
                 <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:0;">
-                    <button class="delete-btn" onclick="removeSubject(${sIdx})" title="${lang.deleteSubjectTitle}">&times;</button>
-                    <input type="text" class="editable-input" value="${subject.name}" oninput="getActiveClass().subjects[${sIdx}].name=this.value">
+                    <button class="delete-btn" onclick="removeSubject(${sIdx})" title="${escDashHtml(lang.deleteSubjectTitle)}">&times;</button>
+                    <input type="text" class="editable-input" value="${escDashHtml(subject.name)}" oninput="getActiveClass().subjects[${sIdx}].name=this.value">
                 </div>
             `;
             card.appendChild(header);
@@ -3838,15 +3916,26 @@
 
     function handleCoverUpload(e, sIdx, bIdx) {
         const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                getActiveClass().subjects[sIdx].books[bIdx].coverImg = evt.target.result;
+        if (!file) return;
+        const lang = i18n[appState.lang];
+        if (!ALLOWED_IMG_MIMES.has((file.type || '').toLowerCase()) || file.size > MAX_DASH_IMG_BYTES) {
+            alert(lang.bgImportError);
+            e.target.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const safeCover = safeDataImageSrc(evt.target.result);
+            if (!safeCover) { alert(lang.bgImportError); return; }
+            const cls = getActiveClass();
+            if (cls && cls.subjects[sIdx] && cls.subjects[sIdx].books[bIdx]) {
+                cls.subjects[sIdx].books[bIdx].coverImg = safeCover;
                 renderSubjects();
                 persistState();
-            };
-            reader.readAsDataURL(file);
-        }
+            }
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
     }
 
     // Primary path: pick the actual book file (PDF/EPUB). Extracts a real
@@ -4089,6 +4178,11 @@
         const file = e.target.files[0];
         if (!file) return;
         const lang = i18n[appState.lang];
+        if (file.size > MAX_DASH_JSON_BYTES) {
+            alert(lang.importError);
+            e.target.value = '';
+            return;
+        }
         const reader = new FileReader();
         reader.onload = function(evt) {
             try {
@@ -4149,7 +4243,8 @@
 
         const schoolName = school ? school.name : lang.newSchool;
         const className = cls ? cls.name : lang.newClass;
-        const logoHtml = school && school.logo ? `<img src="${school.logo}" alt="Logo">` : SCHOOL_ICON_SVG;
+        const safePrintLogo = school ? safeCoverSrc(school.logo) : '';
+        const logoHtml = safePrintLogo ? `<img src="${escDashHtml(safePrintLogo)}" alt="Logo">` : SCHOOL_ICON_SVG;
 
         document.getElementById('printSchoolLogo').innerHTML = logoHtml;
         document.getElementById('printSchoolName').textContent = schoolName;

@@ -81,14 +81,11 @@
     }
 
     function getRandomBytes(len) {
-        var bytes = new Uint8Array(len);
-        if (typeof crypto !== "undefined" && crypto.getRandomValues) {
-            crypto.getRandomValues(bytes);
-        } else {
-            for (var i = 0; i < len; i++) {
-                bytes[i] = Math.floor(Math.random() * 256);
-            }
+        if (typeof crypto === "undefined" || !crypto.getRandomValues) {
+            throw new Error("CSPRNG Web Crypto indisponible pour générer des clés sécurisées.");
         }
+        var bytes = new Uint8Array(len);
+        crypto.getRandomValues(bytes);
         return bytes;
     }
 
@@ -195,7 +192,9 @@
         var salt = new Uint8Array(b642buf(envelope.salt));
         var iv = new Uint8Array(b642buf(envelope.iv));
         var cipherBuf = b642buf(envelope.ciphertext);
-        var key = await deriveKeyFromPassword(password, salt, envelope.iterations || 100000);
+        var rawIter = parseInt(envelope.iterations, 10);
+        var safeIter = (Number.isFinite(rawIter) && rawIter >= 100000 && rawIter <= 1000000) ? rawIter : 100000;
+        var key = await deriveKeyFromPassword(password, salt, safeIter);
         var plainBuf = await crypto.subtle.decrypt(
             { name: "AES-GCM", iv: iv },
             key,
@@ -267,8 +266,9 @@
             var restoredCount = 0;
 
             for (var keyName in SYNC_KEYS) {
+                if (!Object.prototype.hasOwnProperty.call(SYNC_KEYS, keyName)) continue;
                 var actualKey = SYNC_KEYS[keyName];
-                if (rawStore.hasOwnProperty(keyName)) {
+                if (Object.prototype.hasOwnProperty.call(rawStore, keyName)) {
                     var val = rawStore[keyName];
                     if (val === null || val === undefined) {
                         localStorage.removeItem(actualKey);

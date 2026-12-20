@@ -24,6 +24,9 @@
                 if (!file) {
                     return reject(new Error("Aucun fichier fourni."));
                 }
+                if (file.size > 25 * 1024 * 1024) {
+                    return reject(new Error("Fichier trop volumineux (max 25 Mo)."));
+                }
 
                 var filename = file.name || "";
                 var ext = filename.split(".").pop().toLowerCase();
@@ -316,8 +319,8 @@
                     }
                 }
 
-                window.pdfjsLib.getDocument({ data: arrayBuffer }).promise.then(function (pdf) {
-                    var numPages = pdf.numPages;
+                window.pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise.then(function (pdf) {
+                    var numPages = Math.min(pdf.numPages || 0, 30);
                     var pagePromises = [];
 
                     for (var p = 1; p <= numPages; p++) {
@@ -473,7 +476,12 @@
             var names = this.getPredictions(cls, "");
             var html = "";
             for (var i = 0; i < names.length; i++) {
-                var escaped = names[i].replace(/"/g, "&quot;");
+                var escaped = String(names[i])
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
                 html += '<option value="' + escaped + '"></option>';
             }
             return html;

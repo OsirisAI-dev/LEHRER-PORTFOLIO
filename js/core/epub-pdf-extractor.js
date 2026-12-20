@@ -45,7 +45,7 @@
                 global.pdfjsLib.GlobalWorkerOptions.workerSrc = '../lib/pdf/v1/pdf.worker.min.js';
             }
         }
-        return pdfjsLib.getDocument({ data: arrayBuffer }).promise.then(function (pdf) {
+        return pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise.then(function (pdf) {
             return pdf.getPage(1).then(function (page) {
                 const viewport = page.getViewport({ scale: 1.4 });
                 const canvas = document.createElement('canvas');
@@ -172,8 +172,12 @@
                     if (!imgFile) return attachExcerpt({ cover: null, meta: meta });
 
                     return imgFile.async('blob').then(function (blob) {
+                        if (!blob || blob.size > 5 * 1024 * 1024) {
+                            return attachExcerpt({ cover: null, meta: meta });
+                        }
                         return blobToDataUrl(blob).then(function (dataUrl) {
-                            return attachExcerpt({ cover: dataUrl, meta: meta });
+                            const safeCover = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(String(dataUrl || '')) ? dataUrl : null;
+                            return attachExcerpt({ cover: safeCover, meta: meta });
                         });
                     });
                 });

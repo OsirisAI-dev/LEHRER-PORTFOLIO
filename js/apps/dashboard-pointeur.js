@@ -113,13 +113,14 @@
         }
 
         const totalInput = document.getElementById('h_total_papers');
-        const curTotal = parseInt(totalInput.value) || 0;
-        if (curTotal < cls.students.length) {
-            totalInput.value = cls.students.length;
+        const curTotal = clampPtrTotal(totalInput.value);
+        const cappedLen = Math.min(MAX_PTR_COPIES, cls.students.length);
+        if (curTotal < cappedLen) {
+            totalInput.value = cappedLen;
             ptrSaveHeaderData();
         }
 
-        cls.students.forEach((s, idx) => {
+        cls.students.slice(0, MAX_PTR_COPIES).forEach((s, idx) => {
             if (force || !namesState[idx]) {
                 namesState[idx] = s.fullName;
             }
@@ -218,6 +219,27 @@
             .replace(/'/g, '&#39;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
+    }
+
+    const MAX_PTR_COPIES = 500;
+    const PTR_FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+    function clampPtrTotal(raw) {
+        const n = parseInt(raw, 10);
+        if (!Number.isFinite(n) || n <= 0) return 0;
+        return Math.min(MAX_PTR_COPIES, n);
+    }
+
+    function sanitizeFlatMap(obj) {
+        const out = {};
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+        Object.keys(obj).forEach(k => {
+            if (PTR_FORBIDDEN_KEYS.has(k)) return;
+            const idx = parseInt(k, 10);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= MAX_PTR_COPIES) return;
+            out[idx] = obj[k];
+        });
+        return out;
     }
 
     function parsePtrGrade(raw) {
@@ -432,9 +454,10 @@
         ptrMode = (data && data.mode === 'names') ? 'names' : 'codes';
         ptrInputMode = (data && data.inputMode === 'manual') ? 'manual' : 'dots';
         ptrLocked = !!(data && data.locked);
-        tallyState = data.tallyState ? JSON.parse(JSON.stringify(data.tallyState)) : {};
-        namesState = data.namesState ? JSON.parse(JSON.stringify(data.namesState)) : {};
-        document.getElementById('h_total_papers').value = data.totalPapers || '';
+        tallyState = sanitizeFlatMap(data.tallyState);
+        namesState = sanitizeFlatMap(data.namesState);
+        const safeTotal = clampPtrTotal(data.totalPapers);
+        document.getElementById('h_total_papers').value = safeTotal || '';
         ptrClearDirty();
 
         const codesRadio = document.getElementById('ptrModeCodesRadio');
@@ -501,7 +524,12 @@
     function updateCodes() {
         const lang = i18n[appState.lang];
         const name = document.getElementById('h_correcteur').value.trim();
-        const total = parseInt(document.getElementById('h_total_papers').value) || 0;
+        const totalEl = document.getElementById('h_total_papers');
+        const rawTotal = parseInt(totalEl.value, 10);
+        const total = clampPtrTotal(rawTotal);
+        if (Number.isFinite(rawTotal) && rawTotal > MAX_PTR_COPIES) {
+            totalEl.value = MAX_PTR_COPIES;
+        }
 
         let initials = "";
         if (name) {
@@ -744,7 +772,7 @@
     }
 
     function updateStatistics() {
-        const totalPapers = parseInt(document.getElementById('h_total_papers').value) || 0;
+        const totalPapers = clampPtrTotal(document.getElementById('h_total_papers').value);
         let totalCopiesPointed = 0;
         let numericCopiesCount = 0;
         let sumNotes = 0;
@@ -841,12 +869,20 @@
     }
 
     function generateStatistics() {
+        const invalidInput = document.querySelector('#codes-list .copy-manual-grade-input.is-invalid');
+        if (invalidInput) {
+            const lang = i18n[appState.lang];
+            invalidInput.focus();
+            invalidInput.select();
+            alert(lang.ptrManualGradeInvalid || 'Entrez une note entre 0 et 20 (ex: 14,50)');
+            return;
+        }
         updateCodes();
 
         const ev = getActiveEvaluation();
         if (!ev) return;
 
-        const totalPapers = parseInt(document.getElementById('h_total_papers').value) || 0;
+        const totalPapers = clampPtrTotal(document.getElementById('h_total_papers').value);
 
         ev.pointeurData = {
             mode: ptrMode,
@@ -902,7 +938,7 @@
 
     function buildPdfNotesPage(formattedDate) {
         const lang = i18n[appState.lang];
-        const total = parseInt(document.getElementById('h_total_papers').value) || 0;
+        const total = clampPtrTotal(document.getElementById('h_total_papers').value);
         const devoir = document.getElementById('h_devoir').value.trim() || '—';
         const correcteur = document.getElementById('h_correcteur').value.trim() || '—';
         const etablissement = document.getElementById('h_etablissement').value.trim() || '—';

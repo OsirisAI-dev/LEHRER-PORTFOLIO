@@ -79,12 +79,11 @@
   }
 
   function randomBytes(len) {
-    const arr = new Uint8Array(len);
-    if (global.crypto && crypto.getRandomValues) {
-      crypto.getRandomValues(arr);
-    } else {
-      for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+    if (!global.crypto || typeof crypto.getRandomValues !== 'function') {
+      throw new Error('CSPRNG Web Crypto indisponible.');
     }
+    const arr = new Uint8Array(len);
+    crypto.getRandomValues(arr);
     return arr;
   }
 
@@ -135,8 +134,31 @@
         throw new Error('Ce navigateur ne supporte pas la décompression deflate-raw.');
       }
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      const buf = await new Response(stream).arrayBuffer();
-      return new TextDecoder().decode(buf);
+      const reader = stream.getReader();
+      const chunks = [];
+      let totalBytes = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value) {
+          totalBytes += value.byteLength;
+          if (totalBytes > MAX_SYNC_FILE_BYTES) {
+            try { await reader.cancel(); } catch (_) {}
+            throw new Error('Charge compressée trop volumineuse (protection anti-bombe).');
+          }
+          chunks.push(value);
+        }
+      }
+      const merged = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.byteLength;
+      }
+      return new TextDecoder().decode(merged);
+    }
+    if (bytes.byteLength > MAX_SYNC_FILE_BYTES) {
+      throw new Error('Charge de synchronisation trop volumineuse.');
     }
     return new TextDecoder().decode(bytes);
   }
@@ -201,7 +223,9 @@
     const salt = b64ToBytes(envelope.salt);
     const iv = b64ToBytes(envelope.iv);
     const cipher = b64ToBytes(envelope.ciphertext);
-    const key = await derivePinKey(pin, salt, envelope.iterations || 100000);
+    const rawIter = parseInt(envelope.iterations, 10);
+    const safeIter = (Number.isFinite(rawIter) && rawIter >= 100000 && rawIter <= 1000000) ? rawIter : 100000;
+    const key = await derivePinKey(pin, salt, safeIter);
     const plain = await requireSubtleCrypto().decrypt({ name: 'AES-GCM', iv }, key, cipher);
     return new TextDecoder().decode(plain);
   }
@@ -210,12 +234,17 @@
     try {
       const u = new URL(originStr);
       if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+      if (u.username || u.password || u.search || u.hash) return false;
+      if (u.pathname && u.pathname !== '/') return false;
       const h = u.hostname;
       if (h === '127.0.0.1' || h === 'localhost') return true;
-      if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
-      if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
-      const m172 = h.match(/^172\.(\d{1,2})\.\d{1,3}\.\d{1,3}$/);
-      if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
+      const parts = h.split('.');
+      if (parts.length !== 4 || !parts.every(p => /^\d{1,3}$/.test(p))) return false;
+      const nums = parts.map(Number);
+      if (nums.some(n => n < 0 || n > 255)) return false;
+      if (nums[0] === 10) return true;
+      if (nums[0] === 192 && nums[1] === 168) return true;
+      if (nums[0] === 172 && nums[1] >= 16 && nums[1] <= 31) return true;
       return false;
     } catch (_) {
       return false;
@@ -925,11 +954,12 @@
         if (statusEl) statusEl.innerHTML = '<span class="csync-badge err">Bloqué (sécurité)</span> Adresse LAN non privée refusée.';
         return;
       }
+      const safeLanOrigin = new URL(lanOrigin).origin;
       try {
         const rawKey = b64UrlToBytes(keyB64u);
         if (mode === 'pull') {
           if (statusEl) statusEl.textContent = 'Réception chiffrée depuis le PC en Wi-Fi local...';
-          const res = await fetch(`${lanOrigin}/api/sync/pull/${encodeURIComponent(token)}`, { cache: 'no-store' });
+          const res = await fetch(`${safeLanOrigin}/api/sync/pull/${encodeURIComponent(token)}`, { cache: 'no-store' });
           if (!res.ok) throw new Error('Session Wi-Fi expirée ou PC inaccessible sur ce réseau.');
           const env = await res.json();
           const plain = await decryptRawAes(env.iv, env.data, rawKey);
@@ -939,7 +969,7 @@
           if (statusEl) statusEl.textContent = 'Chiffrement et envoi de vos notes vers le PC en Wi-Fi local...';
           const payload = buildPayload('all');
           const enc = await encryptRawAes(JSON.stringify(payload), rawKey);
-          const res = await fetch(`${lanOrigin}/api/sync/inbox/upload/${encodeURIComponent(token)}`, {
+          const res = await fetch(`${safeLanOrigin}/api/sync/inbox/upload/${encodeURIComponent(token)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ iv: enc.iv, data: enc.data })
