@@ -184,6 +184,8 @@
       .lang-label { font-size: 1.1rem; }
       .lang-remark { font-size: 0.8rem; line-height: 1.36; }
       .hint-bar { padding: 7px 12px; }
+      .acronym-legend { padding: 8px 12px; gap: 6px; }
+      .acronym-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
     }
 
     .cyber-panel {
@@ -566,6 +568,43 @@
       color: var(--text-muted);
     }
 
+    .acronym-legend {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .acronym-legend-title {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .acronym-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px 12px;
+    }
+    .acronym-item {
+      font-size: 0.73rem;
+      line-height: 1.38;
+      color: var(--text-secondary);
+    }
+    .acronym-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: var(--chip-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      padding: 0 5px;
+      margin-right: 5px;
+    }
+
     .link-btn {
       background: none;
       border: none;
@@ -905,6 +944,11 @@
         <span id="hintNavText">Glissez le cadran, molette ou touches ← / →.</span>
         <button id="inlinePreviewLink" type="button" class="link-btn">Voir tout le barème →</button>
       </div>
+
+      <section class="cyber-panel acronym-legend" aria-labelledby="acronymLegendTitle">
+        <span id="acronymLegendTitle" class="acronym-legend-title">// GLOSSAIRE DES SIGLES</span>
+        <div id="acronymGrid" class="acronym-grid"></div>
+      </section>
     </section>
   </main>
 
@@ -1090,6 +1134,42 @@
           ],
           ukFail: 'UK fail',
           ukLabel: 'UK'
+        }
+      };
+
+      const ACRONYM_GLOSSARY = {
+        fr: {
+          title: '// GLOSSAIRE DES SIGLES & BARÈMES',
+          items: [
+            ['KMK', 'Kultusministerkonferenz — norme scolaire allemande (1 = max → 6 = nul).'],
+            ['ECTS', 'European Credit Transfer System — barème universitaire européen (A → E validé ; FX/F échec).'],
+            ['Pkt. / EPA', 'Points du lycée allemand (Oberstufe 0–15 pts ; réussite dès 5 pts / Note 4).'],
+            ['GPA / US', 'Grade Point Average — moyenne américaine sur 4.0 (A–F ; réussite dès 60 % = D).'],
+            ['UK', 'British Honours — mentions universitaires (1st ≥ 70 %, 2:1, 2:2, 3rd ≥ 40 %).'],
+            ['FR (/20)', 'Barème francophone sur 20 — seuil de réussite à 10/20 (50 %).']
+          ]
+        },
+        de: {
+          title: '// ABKÜRZUNGEN & NOTENSYSTEME',
+          items: [
+            ['KMK', 'Kultusministerkonferenz — bundesweite Schulnorm (1 = beste → 6 = ungenügend).'],
+            ['ECTS', 'European Credit Transfer System — EU-Hochschulskala (A → E bestanden; FX/F nicht best.).'],
+            ['Pkt. / EPA', 'Oberstufenpunkte (0–15 Pkt.; 5 Pkt. = Ausreichend, 4 Pkt. = Defizit).'],
+            ['GPA / US', 'Grade Point Average — US-Notendurchschnitt bis 4.0 (A–F; Bestehen ab 60 % = D).'],
+            ['UK', 'British Honours — britische Klassen (1st ≥ 70 %, 2:1, 2:2, 3rd ≥ 40 %).'],
+            ['FR (/20)', 'Französisches 20-Punkte-System — Bestehensgrenze bei 10/20 (50 %).']
+          ]
+        },
+        en: {
+          title: '// ACRONYMS & GRADING SYSTEMS',
+          items: [
+            ['KMK', 'Kultusministerkonferenz — German national school standard (1 = best → 6 = fail).'],
+            ['ECTS', 'European Credit Transfer System — EU university scale (A → E pass; FX/F fail).'],
+            ['Pkt. / EPA', 'German upper-secondary points (0–15 pts; pass ≥ 5 pts / Grade 4).'],
+            ['GPA / US', 'Grade Point Average — US 4.0 letter scale (A–F; standard pass ≥ 60% = D).'],
+            ['UK', 'British Honours — degree tiers (1st ≥ 70%, 2:1, 2:2, 3rd ≥ 40% pass).'],
+            ['FR (/20)', 'French / Francophone 20-point scale — passing grade at 10/20 (50%).']
+          ]
         }
       };
 
@@ -1551,7 +1631,9 @@
         printTableHead: document.getElementById('printTableHead'),
         printTableBody: document.getElementById('printTableBody'),
         printFootnote: document.getElementById('printFootnote'),
-        printFooter: document.getElementById('printFooter')
+        printFooter: document.getElementById('printFooter'),
+        acronymLegendTitle: document.getElementById('acronymLegendTitle'),
+        acronymGrid: document.getElementById('acronymGrid')
       };
 
       const initial = loadState();
@@ -1732,6 +1814,12 @@
           badge.textContent = `${formatted} / ${currentMax}`;
           badge.style.color = tier.color;
         });
+
+        const acr = ACRONYM_GLOSSARY[uiLang] || ACRONYM_GLOSSARY.en;
+        els.acronymLegendTitle.textContent = acr.title;
+        els.acronymGrid.innerHTML = acr.items.map(([code, text]) =>
+          `<div class="acronym-item"><span class="acronym-tag">${escapeHtml(code)}</span>${escapeHtml(text)}</div>`
+        ).join('');
 
         if (els.previewModal.classList.contains('open')) renderPreviewTable();
       }
