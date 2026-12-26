@@ -160,6 +160,30 @@
             color: var(--primary-blue);
         }
 
+        .appreciation-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 32px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.12) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            color: var(--white-fixed);
+            letter-spacing: 0.2px;
+        }
+
+        .appreciation-pill-btn:hover {
+            background: var(--white-fixed);
+            color: var(--primary-blue);
+            border-color: var(--white-fixed);
+        }
+
+        .appreciation-pill-icon {
+            display: block;
+            flex-shrink: 0;
+        }
+
         /* --- School Subheader --- */
         .school-bar {
             background-color: var(--school-bar-bg);
@@ -1052,6 +1076,46 @@
             justify-content: center;
         }
 
+        .appreciations-modal-content {
+            max-width: min(1080px, 95vw);
+            width: 95%;
+            height: min(88vh, 780px);
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            text-align: left;
+            border-radius: 14px;
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .appreciations-modal-header {
+            padding: 12px 18px;
+            margin-bottom: 0;
+            flex-shrink: 0;
+        }
+
+        .appreciations-modal-close:hover {
+            color: var(--accent);
+        }
+
+        .appreciations-modal-body {
+            flex: 1;
+            min-height: 0;
+            padding: 0;
+            display: flex;
+            align-items: stretch;
+            justify-content: stretch;
+        }
+
+        .appreciations-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: transparent;
+        }
+
         /* --- PRINT STYLES (PDF REPORT PER HIGHLIGHTED SCHOOL & CLASS) --- */
         .print-report-header {
             display: none;
@@ -1254,6 +1318,16 @@
             .navbar-title { font-size: 1rem; letter-spacing: 0.5px; }
             .navbar-controls { gap: 6px; }
             .ctrl-btn { padding: 5px 8px; font-size: 0.75rem; }
+            .appreciation-pill-btn {
+                height: 28px;
+                padding: 4px 9px;
+                gap: 5px;
+                font-size: 0.72rem;
+            }
+            @media (max-width: 480px) {
+                .appreciation-pill-text { display: none; }
+                .appreciation-pill-btn { padding: 4px 10px; }
+            }
 
             /* Horizontal scrollable navbar rows — no wrapping */
             .school-bar, .sub-navbar {
@@ -1966,6 +2040,21 @@
     <header class="navbar">
         <div class="navbar-title" id="navbarTitle">MON TABLEAU DE BORD</div>
         <div class="navbar-controls">
+            <button class="ctrl-btn appreciation-pill-btn" id="appreciationsBtn" type="button" onclick="openAppreciationsModal()" title="Tableau international des appréciations & barèmes">
+                <svg class="appreciation-pill-icon" width="24" height="12" viewBox="0 0 28 14" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="apprecPillGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                            <stop offset="0%" stop-color="#f97316" stop-opacity="0.88"/>
+                            <stop offset="50%" stop-color="#22c55e" stop-opacity="0.9"/>
+                            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.92"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="1" y="2" width="26" height="10" rx="5" fill="url(#apprecPillGrad)" fill-opacity="0.28" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.85"/>
+                    <rect x="4" y="5" width="20" height="4" rx="2" fill="url(#apprecPillGrad)"/>
+                    <rect x="17" y="1" width="2.4" height="12" rx="1.2" fill="#ffffff" stroke="rgba(26,26,26,0.7)" stroke-width="0.6"/>
+                </svg>
+                <span class="appreciation-pill-text" id="appreciationsBtnLabel">Appréciations</span>
+            </button>
             <button class="ctrl-btn icon-ctrl-btn" id="editPencilBtn" onclick="toggleEditMode()"><svg width="18" height="18" viewBox="0 0 512 512" xml:space="preserve"><path style="fill:#C7CFE2;" d="M365.463,283.767c-18.849,0-34.13-15.281-34.13-34.13V143.593c0-41.539-33.795-75.332-75.332-75.332c-41.539,0-75.333,33.795-75.333,75.332v106.044c0,18.849-15.281,34.13-34.13,34.13s-34.13-15.281-34.13-34.13V143.593C112.408,64.416,176.823,0,256,0s143.592,64.416,143.592,143.592v106.044C399.594,268.486,384.312,283.767,365.463,283.767z"/><g style="opacity:0.1;"><path d="M146.538,283.767c18.849,0,34.13-15.281,34.13-34.13v-76.023h-68.26v76.023C112.408,268.486,127.688,283.767,146.538,283.767z"/><path d="M331.333,173.614v76.023c0,18.849,15.281,34.13,34.13,34.13s34.13-15.281,34.13-34.13v-76.023H331.333z"/></g><path style="fill:#FFD782;" d="M404.055,207.745H107.945c-17.577,0-31.825,14.249-31.825,31.825v240.605c0,17.577,14.248,31.825,31.825,31.825h296.111c17.577,0,31.825-14.248,31.825-31.825V239.57C435.882,221.993,421.632,207.745,404.055,207.745z"/></svg></button>
             <button class="ctrl-btn" id="langToggleBtn" onclick="toggleLanguage()">FR</button>
             <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleFont()">Aa</button>
@@ -2150,6 +2239,19 @@
                 <button class="modal-close-btn" onclick="closeChartModal()">&times;</button>
             </div>
             <div class="modal-body" id="modalChartBody"><canvas id="modalChartCanvas"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Modal Popup for International Appreciations Chart -->
+    <div id="appreciationsModal" class="modal-overlay" onclick="if (event.target === this) closeAppreciationsModal()">
+        <div class="modal-content appreciations-modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header appreciations-modal-header">
+                <div class="modal-title" id="appreciationsModalTitle">Tableau des appréciations · Conventions internationales</div>
+                <button class="modal-close-btn appreciations-modal-close" type="button" onclick="closeAppreciationsModal()" aria-label="Fermer">&times;</button>
+            </div>
+            <div class="modal-body appreciations-modal-body">
+                <iframe id="appreciationsFrame" class="appreciations-iframe" title="Appreciations Chart" loading="lazy"></iframe>
+            </div>
         </div>
     </div>
 
@@ -2710,7 +2812,10 @@
             evalTypeIE: 'IE',
             evalTypeDS: 'DS',
             evalTypeIO: 'IO',
-            evalTypeAutres: 'Autres'
+            evalTypeAutres: 'Autres',
+            appreciationsBtn: 'Appréciations',
+            appreciationsBtnTitle: 'Tableau international des appréciations & barèmes',
+            appreciationsModalTitle: 'Tableau des appréciations · Conventions internationales'
         },
         DE: {
             title: 'MEIN DASHBOARD',
@@ -2877,7 +2982,10 @@
             evalTypeIE: 'TEST',
             evalTypeDS: 'KA',
             evalTypeIO: 'MP',
-            evalTypeAutres: 'Sonstiges'
+            evalTypeAutres: 'Sonstiges',
+            appreciationsBtn: 'Notenskala',
+            appreciationsBtnTitle: 'Internationale Bewertungs- & Notenskalen',
+            appreciationsModalTitle: 'Bewertungs- & Notenspiegel · Internationale Skalen'
         }
     };
 
@@ -2999,6 +3107,7 @@
             sun.style.display = appState.theme === 'dark' ? 'none' : 'block';
             moon.style.display = appState.theme === 'dark' ? 'block' : 'none';
         }
+        syncAppreciationsFrameState();
     }
 
     function toggleTheme() {
@@ -3160,6 +3269,13 @@
         document.getElementById('extListLabel').title = lang.toggleExtTitle;
         document.getElementById('fontToggleBtn').title = lang.fontToggleTitle;
         document.getElementById('themeToggleBtn').title = lang.themeToggleTitle;
+        const apprecBtn = document.getElementById('appreciationsBtn');
+        const apprecLbl = document.getElementById('appreciationsBtnLabel');
+        const apprecTitle = document.getElementById('appreciationsModalTitle');
+        if (apprecLbl) apprecLbl.textContent = lang.appreciationsBtn;
+        if (apprecBtn) apprecBtn.title = lang.appreciationsBtnTitle;
+        if (apprecTitle) apprecTitle.textContent = lang.appreciationsModalTitle;
+        syncAppreciationsFrameState();
         updateEditPencilBtn();
         applyCustomBackground();
         renderSchools();
@@ -4261,6 +4377,61 @@
         updatePrintHeader();
         window.print();
     }
+
+    function getAppreciationsFrameUrl() {
+        const theme = appState.theme === 'dark' ? 'dark' : 'light';
+        const lang = appState.lang === 'DE' ? 'de' : 'fr';
+        return `appreciations-chart.html?embed=1&theme=${encodeURIComponent(theme)}&lang=${encodeURIComponent(lang)}`;
+    }
+
+    function syncAppreciationsFrameState() {
+        const frame = document.getElementById('appreciationsFrame');
+        if (!frame || !frame.contentWindow || !frame.getAttribute('src')) return;
+        frame.contentWindow.postMessage({
+            type: 'OSIRIS_APPRECIATIONS_SYNC',
+            theme: appState.theme === 'dark' ? 'dark' : 'light',
+            lang: appState.lang === 'DE' ? 'DE' : 'FR'
+        }, _sameOriginTarget());
+    }
+
+    function openAppreciationsModal() {
+        const modal = document.getElementById('appreciationsModal');
+        const frame = document.getElementById('appreciationsFrame');
+        if (!modal || !frame) return;
+        if (!frame.getAttribute('src')) {
+            frame.onload = function () {
+                syncAppreciationsFrameState();
+            };
+            frame.setAttribute('src', getAppreciationsFrameUrl());
+        } else {
+            syncAppreciationsFrameState();
+        }
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeAppreciationsModal() {
+        const modal = document.getElementById('appreciationsModal');
+        if (modal) modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        const modal = document.getElementById('appreciationsModal');
+        if (modal && modal.classList.contains('active')) {
+            closeAppreciationsModal();
+        }
+    });
+
+    window.addEventListener('message', function (ev) {
+        if (!_isTrustedOrigin(ev.origin)) return;
+        const frame = document.getElementById('appreciationsFrame');
+        if (frame && frame.contentWindow && ev.source !== frame.contentWindow) return;
+        if (ev.data && ev.data.type === 'OSIRIS_CLOSE_APPRECIATIONS') {
+            closeAppreciationsModal();
+        }
+    });
 
     // --- Initializer ---
     function init() {

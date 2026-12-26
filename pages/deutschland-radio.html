@@ -1,0 +1,3428 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src https: blob:; connect-src 'self' https://de1.api.radio-browser.info https://all.api.radio-browser.info; object-src 'none'; base-uri 'self';" />
+  <title>Deutschland Radio — Live Webplayer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230f172a'/%3E%3Crect x='10' y='8' width='44' height='4' rx='2' fill='%23111827'/%3E%3Crect x='10' y='12' width='44' height='4' rx='2' fill='%23dc2626'/%3E%3Crect x='10' y='16' width='44' height='4' rx='2' fill='%23facc15'/%3E%3Ccircle cx='32' cy='36' r='5' fill='%23ef4444'/%3E%3Cpath d='M21 47a16 16 0 0 1 0-22M43 25a16 16 0 0 1 0 22' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --bg-subtle: #e2e8f0;
+      --bg-hover: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --live: #ef4444;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --gold: #eab308;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --shadow-dock: 0 -6px 28px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --bg-elev: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #182234;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #283548;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-dock: 0 -8px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 22px;
+      transition: background-color 0.2s ease, color 0.2s ease, padding-bottom 0.24s ease;
+    }
+
+    body.dock-visible {
+      padding-bottom: 102px;
+    }
+
+    body.compact-mode {
+      padding-bottom: 16px;
+    }
+
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); }
+
+    /* ==================== TOP APP BAR ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #111827 0%, #dc2626 52%, #eab308 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .icon-btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ==================== MAIN CONTAINER ==================== */
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    /* ==================== HERO NOW-PLAYING CARD ==================== */
+    .stage-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #1e3a8a 100%);
+      color: #f8fafc;
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 86% 18%, rgba(234, 179, 8, 0.16), transparent 44%),
+                  radial-gradient(circle at 12% 90%, rgba(239, 68, 68, 0.14), transparent 42%);
+      pointer-events: none;
+    }
+
+    .stage-card > * { position: relative; z-index: 1; }
+
+    .stage-badge {
+      width: 74px;
+      height: 74px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .stage-badge-code { font-size: 1.34rem; line-height: 1; letter-spacing: -0.02em; text-align: center; padding: 0 4px; }
+
+    .stage-meta { min-width: 0; }
+
+    .stage-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .live-pill.is-live {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.48);
+    }
+
+    .live-pill.is-loading {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .live-pill.is-error {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .live-pill.is-live .live-dot {
+      background: #ef4444;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: pulseDot 1.6s infinite;
+    }
+
+    .live-pill.is-loading .live-dot {
+      background: #f59e0b;
+      animation: pulseDot 0.9s infinite;
+    }
+
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-desc {
+      margin: 4px 0 8px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+
+    .stage-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+
+    .stage-tags a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stage-tags a:hover { text-decoration: underline; }
+
+    .stage-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .ctrl-circle:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.04);
+    }
+
+    .ctrl-play {
+      width: 54px;
+      height: 54px;
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .ctrl-play:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    /* Animated Equalizer Bars */
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+      padding: 0 4px;
+    }
+
+    .eq-bar {
+      width: 4px;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to top, #38bdf8, #eab308);
+      transition: height 0.2s ease;
+    }
+
+    .eq-bars.playing .eq-bar:nth-child(1) { animation: eqBounce 0.72s ease-in-out infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation: eqBounce 0.54s ease-in-out 0.15s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation: eqBounce 0.84s ease-in-out 0.08s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(4) { animation: eqBounce 0.62s ease-in-out 0.22s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(5) { animation: eqBounce 0.78s ease-in-out 0.12s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(6) { animation: eqBounce 0.58s ease-in-out 0.28s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(7) { animation: eqBounce 0.70s ease-in-out 0.05s infinite alternate; }
+
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      50% { height: 21px; }
+      100% { height: 9px; }
+    }
+
+    /* ==================== FILTER & SEARCH TOOLBAR ==================== */
+    .filter-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-row-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 190px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .region-control-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .region-select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .region-select:focus { border-color: var(--accent); }
+
+    .region-map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .region-map-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .region-map-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ==================== INTERACTIVE GERMANY REGION MAP ==================== */
+    .region-map-panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: mapFadeIn 0.18s ease-out;
+    }
+
+    @keyframes mapFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .region-map-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .region-map-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .region-map-focus-pill {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .region-map-body {
+      display: grid;
+      grid-template-columns: 162px 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .germany-map-stage {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      user-select: none;
+    }
+
+    body.dark .germany-map-stage {
+      background: #0b1220;
+    }
+
+    .germany-map-svg {
+      width: 100%;
+      max-width: 152px;
+      height: auto;
+      display: block;
+    }
+
+    .map-grid-line {
+      stroke: rgba(15, 23, 42, 0.08);
+      stroke-width: 0.9;
+    }
+    body.dark .map-grid-line {
+      stroke: rgba(148, 163, 184, 0.12);
+    }
+
+    .map-landmass {
+      fill: #f8fafc;
+      stroke: #64748b;
+      stroke-width: 1.9;
+      stroke-linejoin: round;
+    }
+    body.dark .map-landmass {
+      fill: #1e293b;
+      stroke: #475569;
+    }
+
+    .map-river {
+      fill: none;
+      stroke: rgba(2, 132, 199, 0.28);
+      stroke-width: 1.1;
+      stroke-linecap: round;
+    }
+    body.dark .map-river {
+      stroke: rgba(56, 189, 248, 0.25);
+    }
+
+    .map-pin { cursor: pointer; }
+    .map-pin circle {
+      fill: #0284c7;
+      transition: r 0.16s ease, fill 0.16s ease;
+    }
+    body.dark .map-pin circle { fill: #38bdf8; }
+    .map-pin:hover circle, .map-pin.is-active circle { fill: #eab308; }
+    .map-pin text {
+      font-size: 6.4px;
+      font-weight: 800;
+      fill: #334155;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+    body.dark .map-pin text { fill: #cbd5e1; }
+
+    .map-beacon {
+      transition: transform 0.34s cubic-bezier(.22, 1, .36, 1);
+      pointer-events: none;
+    }
+
+    .map-beacon-pulse {
+      fill: rgba(239, 68, 68, 0.24);
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mapBeaconPulse 1.7s ease-out infinite;
+    }
+
+    .map-beacon.is-nationwide .map-beacon-coverage {
+      opacity: 1;
+    }
+
+    .map-beacon-coverage {
+      fill: rgba(239, 68, 68, 0.08);
+      stroke: rgba(239, 68, 68, 0.42);
+      stroke-width: 1;
+      stroke-dasharray: 3 2.5;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    @keyframes mapBeaconPulse {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      75% { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    .region-map-list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .region-map-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .region-map-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 178px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+    }
+
+    .region-map-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: left;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .region-map-item:hover,
+    .region-map-item.is-focused {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .region-map-item.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .region-map-item-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .region-map-dot-ind {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .region-map-item.is-focused .region-map-dot-ind,
+    .region-map-item.is-selected .region-map-dot-ind {
+      background: #ef4444;
+      transform: scale(1.25);
+    }
+
+    .region-map-item-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .region-map-item-count {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .region-map-item.is-selected .region-map-item-count {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .theme-mode-lbl {
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .cat-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .cat-count {
+      font-size: 0.72rem;
+      opacity: 0.82;
+      font-family: var(--mono);
+    }
+
+    /* ==================== STATION GRID ==================== */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+
+    .station-card {
+      background: var(--bg-elev);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .station-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .station-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-sm);
+    }
+
+    .st-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      flex-shrink: 0;
+      user-select: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .st-badge-code { font-size: 0.94rem; line-height: 1; letter-spacing: -0.02em; text-align: center; padding: 0 3px; }
+
+    .st-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .st-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .st-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .st-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .st-chip {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .st-chip.speech {
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+    }
+
+    body.dark .st-chip.speech { color: #34d399; }
+
+    .st-chip.cc {
+      background: rgba(234, 179, 8, 0.16);
+      color: #a16207;
+    }
+
+    body.dark .st-chip.cc { color: #facc15; }
+
+    .st-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .fav-btn, .del-custom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .fav-btn:hover { background: var(--bg-subtle); color: var(--gold); }
+    .fav-btn.is-fav { color: var(--gold); }
+    .del-custom-btn:hover { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      background: var(--bg-elev);
+    }
+
+    /* ==================== STICKY BOTTOM PLAYER DOCK ==================== */
+    .player-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-dock);
+      padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(calc(100% + 18px));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(.22, 1, .36, 1), opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .player-dock.dock-open {
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    body.compact-mode .player-dock { display: none; }
+    body.compact-mode .filter-panel,
+    body.compact-mode .directory-wrap,
+    body.compact-mode .legal-strip { display: none; }
+
+    .dock-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dock-station {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .dock-mini-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .dock-station-text { min-width: 0; }
+    .dock-station-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dock-station-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dock-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .dock-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .dock-btn.play {
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .dock-btn.play:hover { background: var(--accent-hover); color: #ffffff; }
+
+    .dock-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vol-slider {
+      width: 96px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sleep-select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .sleep-badge {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #d97706;
+    }
+
+    /* ==================== LEGAL / ATTRIBUTION STRIP ==================== */
+    .legal-strip {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legal-strip strong { color: var(--text); }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select {
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .rb-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .rb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+
+    .rb-item-meta { min-width: 0; flex: 1; }
+    .rb-item-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rb-item-tags { font-size: 0.73rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .legal-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .legal-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .legal-box li { margin-bottom: 5px; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    body.dock-visible .toast { bottom: 86px; }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 780px) {
+      .stage-card {
+        grid-template-columns: auto 1fr;
+        padding: 16px;
+      }
+      .stage-right {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .dock-inner {
+        grid-template-columns: 1fr auto;
+      }
+      .dock-right { display: none; }
+      .field-row-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .region-map-body {
+        grid-template-columns: 1fr;
+      }
+      .germany-map-stage {
+        max-height: 180px;
+      }
+      .germany-map-svg {
+        max-width: 132px;
+      }
+      .region-control-wrap {
+        width: 100%;
+      }
+      .region-select {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar-inner { padding: 10px 12px; }
+      .container { padding: 12px 12px 20px; }
+      .stage-badge { width: 58px; height: 58px; }
+      .stage-title { font-size: 1.15rem; }
+      .icon-btn span.lbl-hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+            <circle cx="12" cy="12" r="2"/>
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="app-title">Deutschland Radio</h1>
+          <p id="app-subtitle">Öffentlich-rechtliche Live-Streams • Direkte Quellen</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-discover" onclick="openDiscoverModal()" title="Weitere freie Sender suchen (Radio-Browser)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="lbl-hide-sm" id="lbl-discover">Verzeichnis</span>
+        </button>
+        <button type="button" class="icon-btn primary" id="btn-add-custom" onclick="openAddModal()" title="Eigenen HTTPS-Stream hinzufügen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="lbl-hide-sm" id="lbl-add">Sender +</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-compact" onclick="toggleCompactMode()" title="Kompakt-Player umschalten">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 12h6"/></svg>
+          <span class="lbl-hide-sm" id="lbl-compact">Kompakt</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-legal" onclick="openLegalModal()" title="Urheberrecht &amp; Quellen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span class="lbl-hide-sm" id="lbl-legal">Rechtliches</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-lang" onclick="toggleLang()" title="Sprache / Langue">DE</button>
+        <button type="button" class="icon-btn active" id="btn-theme" onclick="toggleTheme()" title="Design: Auto / Hell / Dunkel">
+          <svg id="ico-theme-auto" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <svg id="ico-theme-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg id="ico-theme-moon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="lbl-theme" class="theme-mode-lbl lbl-hide-sm">Auto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== HERO NOW-PLAYING STAGE ==================== -->
+    <section class="stage-card" aria-label="Aktiver Sender">
+      <div id="stage-badge" class="stage-badge" style="background:linear-gradient(135deg,#0f172a,#2563eb);">
+        <span id="stage-badge-code" class="stage-badge-code">DLF</span>
+      </div>
+
+      <div class="stage-meta">
+        <div class="stage-status-row">
+          <span id="stage-live-pill" class="live-pill">
+            <span class="live-dot"></span>
+            <span id="stage-status-text">Bereit</span>
+          </span>
+          <span id="stage-timer" class="mono" style="font-size:0.74rem;color:#cbd5e1;">00:00</span>
+          <span id="stage-region-pill" style="font-size:0.74rem;color:#93c5fd;font-weight:600;">Bundesweit</span>
+          <button type="button" id="btn-retry-stream" class="icon-btn hidden" style="padding:3px 9px;font-size:0.72rem;background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="reconnectStream()">↻ Erneut verbinden</button>
+        </div>
+        <h2 id="stage-title" class="stage-title">Deutschlandfunk</h2>
+        <p id="stage-desc" class="stage-desc">Nachrichten, Hintergründe, Politik, Kultur und Wissenschaft — bundesweites Wortprogramm.</p>
+        <div class="stage-tags">
+          <span id="stage-broadcaster">Deutschlandradio (ÖRR)</span>
+          <span>•</span>
+          <span id="stage-format" class="mono">HTTPS MP3</span>
+          <span>•</span>
+          <a id="stage-homepage" href="https://www.deutschlandfunk.de" target="_blank" rel="noopener noreferrer">
+            <span id="lbl-official-site">Offizielle Senderseite</span> ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="stage-right">
+        <div id="stage-eq" class="eq-bars" aria-hidden="true">
+          <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+          <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+        </div>
+        <div class="stage-controls">
+          <button type="button" class="ctrl-circle" onclick="playRelative(-1)" title="Vorheriger Sender (←)" aria-label="Vorheriger Sender">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button type="button" id="stage-play-btn" class="ctrl-circle ctrl-play" onclick="togglePlay()" title="Abspielen / Pause (Leertaste)" aria-label="Abspielen oder Pause">
+            <svg id="stage-play-ico" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button type="button" class="ctrl-circle" onclick="playRelative(1)" title="Nächster Sender (→)" aria-label="Nächster Sender">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+          </button>
+          <button type="button" id="stage-fav-btn" class="ctrl-circle" onclick="toggleCurrentFavorite()" title="Als Favorit merken" aria-label="Favorit umschalten">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEARCH & FILTERS ==================== -->
+    <section class="filter-panel" aria-label="Filter und Suche">
+      <div class="filter-row-top">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="search-input" class="search-input" placeholder="Sender, Region, Thema suchen (z. B. Dlf, WDR 5, Nachrichten, Klassik)…" oninput="renderStations()" />
+        </div>
+        <div class="region-control-wrap">
+          <select id="region-select" class="region-select" onchange="onRegionSelectChange()" oninput="onRegionSelectChange()" aria-label="Region filtern">
+            <option value="all">Alle Regionen</option>
+          </select>
+          <button type="button" id="btn-region-map" class="region-map-btn" onclick="toggleRegionMap()" aria-expanded="false" aria-controls="region-map-panel" title="Deutschlandkarte anzeigen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            <span id="lbl-show-map">Karte</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== LIGHTWEIGHT INTERACTIVE GERMANY MAP ==================== -->
+      <div id="region-map-panel" class="region-map-panel hidden" aria-label="Deutschlandkarte nach Regionen">
+        <div class="region-map-head">
+          <div class="region-map-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="lbl-map-title">Deutschland · Regionen</span>
+            <span id="map-active-label" class="region-map-focus-pill">Alle Regionen</span>
+          </div>
+          <button type="button" class="close-btn" style="width:26px;height:26px;font-size:0.95rem;" onclick="toggleRegionMap(false)" aria-label="Karte schließen">&times;</button>
+        </div>
+
+        <div class="region-map-body">
+          <div id="germany-map-stage" class="germany-map-stage" title="Scrollen oder auf eine Region klicken">
+            <svg class="germany-map-svg" viewBox="0 0 138 168" role="img" aria-label="Deutschlandkarte">
+              <!-- Subtle Radar Grid -->
+              <line class="map-grid-line" x1="28" y1="0" x2="28" y2="168"/>
+              <line class="map-grid-line" x1="56" y1="0" x2="56" y2="168"/>
+              <line class="map-grid-line" x1="84" y1="0" x2="84" y2="168"/>
+              <line class="map-grid-line" x1="112" y1="0" x2="112" y2="168"/>
+              <line class="map-grid-line" x1="0" y1="28" x2="138" y2="28"/>
+              <line class="map-grid-line" x1="0" y1="56" x2="138" y2="56"/>
+              <line class="map-grid-line" x1="0" y1="84" x2="138" y2="84"/>
+              <line class="map-grid-line" x1="0" y1="112" x2="138" y2="112"/>
+              <line class="map-grid-line" x1="0" y1="140" x2="138" y2="140"/>
+              <!-- German Black-Red-Gold Corner Horizon Bar -->
+              <rect x="7" y="7" width="14" height="3" fill="#111827"/>
+              <rect x="7" y="10" width="14" height="3" fill="#dc2626"/>
+              <rect x="7" y="13" width="14" height="3" fill="#facc15"/>
+              <!-- Realistic Lightweight Germany Outline -->
+              <polygon class="map-landmass" points="60,10 67,13 69,21 82,24 95,21 107,27 116,40 118,56 123,68 114,79 104,83 98,92 114,108 115,122 107,134 111,146 98,152 85,156 70,152 54,154 38,154 28,148 32,130 26,114 18,102 16,86 22,66 30,52 32,37 46,32 53,24 54,15"/>
+              <!-- Subtle River Hints (Rhine & Elbe) -->
+              <path class="map-river" d="M23,74 Q32,96 36,118 T39,149"/>
+              <path class="map-river" d="M55,32 Q74,48 92,68 T112,79"/>
+              <!-- Region Pins -->
+              <g id="map-pins"></g>
+              <!-- Dynamically Moving Glowing Beacon Dot -->
+              <g id="map-beacon" class="map-beacon is-nationwide" style="transform:translate(69px, 84px);">
+                <circle class="map-beacon-coverage" cx="0" cy="0" r="24"/>
+                <circle class="map-beacon-pulse" cx="0" cy="0" r="7.5"/>
+                <circle cx="0" cy="0" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.7"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="region-map-list-wrap">
+            <div class="region-map-hint">
+              <span id="lbl-map-hint">Scrollen oder wählen Sie eine Region</span>
+              <span id="map-region-count" class="mono"></span>
+            </div>
+            <div id="region-map-list" class="region-map-list" role="listbox" aria-label="Regionen"></div>
+          </div>
+        </div>
+      </div>
+      <div id="cat-pills" class="cat-pills" role="tablist" aria-label="Kategorien"></div>
+    </section>
+
+    <!-- ==================== STATION DIRECTORY ==================== -->
+    <section class="directory-wrap">
+      <div class="section-head" style="margin-bottom:10px;">
+        <h2 id="grid-heading">Alle Sender</h2>
+        <span id="grid-count" class="mono" style="font-size:0.78rem;color:var(--text-muted);">0 Sender</span>
+      </div>
+      <div id="station-grid" class="station-grid"></div>
+    </section>
+
+    <!-- ==================== LEGAL / ATTRIBUTION STRIP ==================== -->
+    <footer class="legal-strip">
+      <div>
+        <strong id="legal-strip-title">Direktes Client-Streaming (Kein Re-Streaming):</strong>
+        <span id="legal-strip-text">Alle vorinstallierten Sender streamen direkt von den offiziellen HTTPS-Servern von ARD &amp; Deutschlandradio ohne fremde Logos. Für gewerbliche Weiterverbreitung gelten GEMA/Sender-AGB; nutzen Sie dafür ggf. geprüfte Creative-Commons-/GEMA-freie Streams.</span>
+      </div>
+      <button type="button" class="icon-btn" onclick="openLegalModal()" id="btn-legal-more">Details</button>
+    </footer>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM DOCK (POPS UP ONLY WHILE PLAYING) ==================== -->
+  <div id="player-dock" class="player-dock" role="region" aria-label="Steuerleiste" aria-hidden="true">
+    <div class="dock-inner">
+      <div class="dock-station">
+        <div id="dock-badge" class="dock-mini-badge" style="background:#1d4ed8;">DLF</div>
+        <div class="dock-station-text">
+          <div id="dock-name" class="dock-station-name">Deutschlandfunk</div>
+          <div class="dock-station-sub">
+            <span id="dock-status">Bereit</span>
+            <span>•</span>
+            <span id="dock-timer" class="mono">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock-center">
+        <button type="button" class="dock-btn" onclick="playRelative(-1)" title="Vorheriger Sender" aria-label="Vorheriger Sender">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button type="button" id="dock-play-btn" class="dock-btn play" onclick="togglePlay()" title="Abspielen / Pause" aria-label="Abspielen oder Pause">
+          <svg id="dock-play-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button type="button" class="dock-btn" onclick="playRelative(1)" title="Nächster Sender" aria-label="Nächster Sender">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
+      </div>
+
+      <div class="dock-right">
+        <span id="sleep-countdown" class="sleep-badge hidden"></span>
+        <select id="sleep-select" class="sleep-select" onchange="setSleepTimer(this.value)" title="Sleep-Timer">
+          <option value="0">⏱ Timer: Aus</option>
+          <option value="15">⏱ 15 Min</option>
+          <option value="30">⏱ 30 Min</option>
+          <option value="45">⏱ 45 Min</option>
+          <option value="60">⏱ 60 Min</option>
+        </select>
+        <div class="vol-wrap">
+          <button type="button" id="btn-mute" class="dock-btn" style="width:32px;height:32px;" onclick="toggleMute()" title="Stumm (M)" aria-label="Stummschalten">
+            <svg id="ico-vol" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <input type="range" id="vol-slider" class="vol-slider" min="0" max="1" step="0.02" value="0.85" oninput="setVolume(this.value)" aria-label="Lautstärke" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CUSTOM STATION ==================== -->
+  <div id="modal-add" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-add')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+      <div class="modal-head">
+        <h3 id="modal-add-title">Eigenen Sender hinzufügen</h3>
+        <button type="button" class="close-btn" onclick="closeModal('modal-add')" aria-label="Schließen">&times;</button>
+      </div>
+      <form id="custom-station-form" onsubmit="saveCustomStation(event)" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label for="cs-name" id="lbl-cs-name">Sendername *</label>
+          <input type="text" id="cs-name" required maxlength="60" placeholder="z. B. Campus Radio / Creative Commons FM" />
+        </div>
+        <div class="field">
+          <label for="cs-url" id="lbl-cs-url">Direkte HTTPS Stream-URL (.mp3 / .aac / .ogg) *</label>
+          <input type="url" id="cs-url" required placeholder="https://..." />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="cs-category" id="lbl-cs-cat">Kategorie</label>
+            <select id="cs-category">
+              <option value="custom">Eigene / Frei</option>
+              <option value="news">Nachrichten &amp; Wort</option>
+              <option value="culture">Kultur &amp; Klassik</option>
+              <option value="pop">Pop &amp; Jugend</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cs-region" id="lbl-cs-region">Region / Herkunft</label>
+            <input type="text" id="cs-region" maxlength="40" placeholder="z. B. Bundesweit / CC-Lizenz" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cs-home" id="lbl-cs-home">Offizielle Website (optional, HTTPS)</label>
+          <input type="url" id="cs-home" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="cs-desc" id="lbl-cs-desc">Kurzbeschreibung (optional)</label>
+          <input type="text" id="cs-desc" maxlength="140" placeholder="z. B. GEMA-freie Creative-Commons-Musik oder Unterrichtskanal" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="icon-btn" onclick="closeModal('modal-add')" id="btn-cs-cancel">Abbrechen</button>
+          <button type="submit" class="icon-btn primary" id="btn-cs-save">Speichern &amp; Abspielen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RADIO-BROWSER DIRECTORY ==================== -->
+  <div id="modal-discover" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-discover')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-discover-title">
+      <div class="modal-head">
+        <h3 id="modal-discover-title">Offenes Verzeichnis (Radio-Browser.info)</h3>
+        <button type="button" class="close-btn" onclick="closeModal('modal-discover')" aria-label="Schließen">&times;</button>
+      </div>
+      <p id="discover-help" style="margin:0;font-size:0.82rem;color:var(--text-muted);line-height:1.45;">
+        Durchsuchen Sie das freie Open-Source-Verzeichnis nach deutschen HTTPS-Sendern, Wortprogrammen oder Creative-Commons-Streams.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="search" id="rb-query" class="search-input" style="padding-left:12px;flex:1;" placeholder="z. B. creative commons, deutschland, campus, talk…" onkeydown="if(event.key==='Enter'){event.preventDefault();searchRadioBrowser();}" />
+        <button type="button" class="icon-btn primary" onclick="searchRadioBrowser()" id="btn-rb-search">Suchen</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="cat-pill" onclick="quickRbSearch('creative commons')">Creative Commons</button>
+        <button type="button" class="cat-pill" onclick="quickRbSearch('campus')">Campusradio (DE)</button>
+        <button type="button" class="cat-pill" onclick="quickRbSearch('freies radio')">Freies Radio (DE)</button>
+        <button type="button" class="cat-pill" onclick="quickRbSearch('nachrichten')">Nachrichten (DE)</button>
+      </div>
+      <div id="rb-status" style="font-size:0.8rem;color:var(--text-muted);"></div>
+      <div id="rb-results" class="rb-results"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LEGAL & COPYRIGHT INFO ==================== -->
+  <div id="modal-legal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-legal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-legal-title">
+      <div class="modal-head">
+        <h3 id="modal-legal-title">Urheberrecht, Lizenzen &amp; Einbindung</h3>
+        <button type="button" class="close-btn" onclick="closeModal('modal-legal')" aria-label="Schließen">&times;</button>
+      </div>
+      <div id="legal-modal-body" class="legal-box">
+        <strong>1. Reine Client-Verbindung (kein Re-Streaming):</strong>
+        <ul>
+          <li>Dieser Player speichert, kopiert und überträgt keine Audiodaten über eigene Server. Ihr Browser verbindet sich direkt mit den offiziellen HTTPS-Streams der jeweiligen Rundfunkanstalten.</li>
+          <li>Alle Oberflächenelemente, Icons und Sender-Monogramme sind 100 % eigenständige SVGs/Typografie (keine geschützten Senderlogos).</li>
+        </ul>
+        <strong>2. Öffentliche Sender (ARD &amp; Deutschlandradio) vs. GEMA-freie Nutzung:</strong>
+        <ul>
+          <li><strong>Persönlicher &amp; pädagogischer Gebrauch (DaF-Unterricht / Portfolio):</strong> Die offiziellen Direktstreams von Deutschlandradio (Dlf, Dlf Kultur, Dlf Nova) und den ARD-Anstalten (WDR, NDR, BR, SWR, hr, rbb, MDR, SR, Radio Bremen) sind frei zugänglich und klar mit Quelle &amp; Website verlinkt.</li>
+          <li><strong>Wichtiger Hinweis zu Musikrechten (GEMA/GVL):</strong> Rundfunkanstalten lizenzieren ihre eigenen Ausstrahlungen. Wenn Sie diese Seite auf einer <em>kommerziellen</em> Website öffentlich einbetten, prüfen Sie bitte die Nutzungsbedingungen der Sender bzw. GEMA-Tarife oder nutzen Sie ausschließlich eigene <strong>Creative-Commons- / GEMA-freie Streams</strong> über <em>Verzeichnis</em> oder <em>Sender +</em>.</li>
+        </ul>
+        <strong>3. Einbettung in andere Projekte (Iframe-Parameter):</strong>
+        <ul>
+          <li><code>deutschland-radio.html?lang=fr</code> (Französisch) • <code>?theme=auto|light|dark</code> (Design) • <code>?compact=1</code> (Mini-Player-Ansicht).</li>
+        </ul>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="icon-btn primary" onclick="closeModal('modal-legal')" id="btn-legal-ok">Verstanden</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <audio id="audio-el" preload="none"></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'osiris_de_radio_v1';
+
+      // Curated official HTTPS streams of German public-service broadcasters (ÖRR: Deutschlandradio & ARD)
+      // plus clearly tagged categories (Wort/Nachrichten are ideal for German DaF listening practice).
+      const BUILTIN_STATIONS = [
+        // --- NACHRICHTEN & WORT (Speech / News / Education) ---
+        {
+          id: 'dlf',
+          name: 'Deutschlandfunk',
+          short: 'DLF',
+          network: 'Deutschlandradio',
+          region: 'Bundesweit',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#0f172a,#1d4ed8)',
+          url: 'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web',
+          homepage: 'https://www.deutschlandfunk.de',
+          format: 'MP3 128k',
+          descDE: 'Nachrichten, Hintergründe, Politik, Wirtschaft und Wissenschaft — klares Hochdeutsch.',
+          descFR: 'Actualités nationales, débats, politique et sciences — allemand standard clair.'
+        },
+        {
+          id: 'dlf-kultur',
+          name: 'Deutschlandfunk Kultur',
+          short: 'DLF K',
+          network: 'Deutschlandradio',
+          region: 'Bundesweit',
+          category: 'culture',
+          speech: true,
+          color: 'linear-gradient(135deg,#9a3412,#ea580c)',
+          url: 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3?aggregator=web',
+          homepage: 'https://www.deutschlandfunkkultur.de',
+          format: 'MP3 128k',
+          descDE: 'Feuilleton, Literatur, Hörspiele, Film und Debatten aus ganz Deutschland.',
+          descFR: 'Culture, littérature, pièces radiophoniques, cinéma et débats.'
+        },
+        {
+          id: 'dlf-nova',
+          name: 'Deutschlandfunk Nova',
+          short: 'NOVA',
+          network: 'Deutschlandradio',
+          region: 'Bundesweit',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#065f46,#10b981)',
+          url: 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3?aggregator=web',
+          homepage: 'https://www.deutschlandfunknova.de',
+          format: 'MP3 128k',
+          descDE: 'Wissen, Hörsaal-Vorträge, Gesellschaft, Netzpolitik und Indie-Musik.',
+          descFR: 'Savoir, conférences, société, numérique et musique indépendante.'
+        },
+        {
+          id: 'wdr5',
+          name: 'WDR 5',
+          short: 'WDR 5',
+          network: 'WDR (ARD)',
+          region: 'NRW',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#1e3a8a,#0284c7)',
+          url: 'https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3',
+          homepage: 'https://www1.wdr.de/radio/wdr5/',
+          format: 'MP3 128k',
+          descDE: 'Das Wortprogramm im Westen: Reportagen, Wissenschaft (Quarks), Hörspiele und Satire.',
+          descFR: 'Radio parlée de Rhénanie-du-Nord-Westphalie : reportages, sciences et débats.'
+        },
+        {
+          id: 'ndr-info',
+          name: 'NDR Info',
+          short: 'NDR i',
+          network: 'NDR (ARD)',
+          region: 'Nord',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#1e40af,#38bdf8)',
+          url: 'https://icecast.ndr.de/ndr/ndrinfo/hamburg/mp3/128/stream.mp3',
+          homepage: 'https://www.ndr.de/nachrichten/info/',
+          format: 'MP3 128k',
+          descDE: 'Alle 15 Minuten Nachrichten, Wetter, Verkehr und kompakte Analysen aus Norddeutschland.',
+          descFR: 'Journal toutes les 15 minutes et analyses concises du nord de l’Allemagne.'
+        },
+        {
+          id: 'br24',
+          name: 'BR24',
+          short: 'BR24',
+          network: 'BR (ARD)',
+          region: 'Bayern',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#0369a1,#0ea5e9)',
+          url: 'https://dispatcher.rndfnk.com/br/br24/live/mp3/mid',
+          homepage: 'https://www.br.de/nachrichten/',
+          format: 'MP3 128k',
+          descDE: 'Das Informationsradio des Bayerischen Rundfunks — rund um die Uhr aktuell.',
+          descFR: 'Radio d’information continue de la radiodiffusion bavaroise (BR).'
+        },
+        {
+          id: 'swr-aktuell',
+          name: 'SWR Aktuell',
+          short: 'SWR A',
+          network: 'SWR (ARD)',
+          region: 'Südwest',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#0f766e,#14b8a6)',
+          url: 'https://dispatcher.rndfnk.com/swr/swraktuell/live/mp3/128/stream.mp3',
+          homepage: 'https://www.swr.de/swraktuell/radio/',
+          format: 'MP3 128k',
+          descDE: 'Nachrichten, Interviews und Hintergründe aus Baden-Württemberg und Rheinland-Pfalz.',
+          descFR: 'Actualités et interviews du Bade-Wurtemberg et de Rhénanie-Palatinat.'
+        },
+        {
+          id: 'hr-info',
+          name: 'hr-iNFO',
+          short: 'hr-i',
+          network: 'hr (ARD)',
+          region: 'Hessen',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#1d4ed8,#6366f1)',
+          url: 'https://dispatcher.rndfnk.com/hr/hrinfo/live/mp3/high',
+          homepage: 'https://www.hr-inforadio.de',
+          format: 'MP3 128k',
+          descDE: 'Schnelle Nachrichten, Wirtschaft (Frankfurt) und ausführliche Hintergrundberichte.',
+          descFR: 'Informations en continu, économie (Francfort) et dossiers de fond.'
+        },
+        {
+          id: 'rbb-info',
+          name: 'rbb24 Inforadio',
+          short: 'rbb24',
+          network: 'rbb (ARD)',
+          region: 'Berlin/BB',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#991b1b,#dc2626)',
+          url: 'https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid',
+          homepage: 'https://www.inforadio.de',
+          format: 'MP3 128k',
+          descDE: 'Aktuelle Hauptstadt-Nachrichten, Politik und Kultur aus Berlin und Brandenburg.',
+          descFR: 'Actualités de Berlin et du Brandebourg, politique et culture.'
+        },
+        {
+          id: 'mdr-aktuell',
+          name: 'MDR Aktuell',
+          short: 'MDR A',
+          network: 'MDR (ARD)',
+          region: 'Mitteldeutschland',
+          category: 'news',
+          speech: true,
+          color: 'linear-gradient(135deg,#1e3a8a,#2563eb)',
+          url: 'https://dispatcher.rndfnk.com/mdr/284340/0/mp3/128/stream.mp3',
+          homepage: 'https://www.mdr.de/nachrichten/radio/',
+          format: 'MP3 128k',
+          descDE: 'Das Nachrichtenradio für Sachsen, Sachsen-Anhalt und Thüringen.',
+          descFR: 'Radio d’actualités pour la Saxe, Saxe-Anhalt et Thuringe.'
+        },
+
+        // --- KULTUR & KLASSIK ---
+        {
+          id: 'bayern2',
+          name: 'Bayern 2',
+          short: 'BR 2',
+          network: 'BR (ARD)',
+          region: 'Bayern',
+          category: 'culture',
+          speech: true,
+          color: 'linear-gradient(135deg,#312e81,#4f46e5)',
+          url: 'https://dispatcher.rndfnk.com/br/br2/sued/mp3/mid',
+          homepage: 'https://www.br.de/radio/bayern2/',
+          format: 'MP3 128k',
+          descDE: 'Kultur, Wissen (radioWissen), Hörspiel, Literatur und anspruchsvolle Musik.',
+          descFR: 'Culture, connaissances (radioWissen), fictions audio et musique éclectique.'
+        },
+        {
+          id: 'br-klassik',
+          name: 'BR-Klassik',
+          short: 'BR K',
+          network: 'BR (ARD)',
+          region: 'Bayern',
+          category: 'culture',
+          speech: false,
+          color: 'linear-gradient(135deg,#4c1d95,#7c3aed)',
+          url: 'https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high',
+          homepage: 'https://www.br-klassik.de',
+          format: 'MP3 High',
+          descDE: 'Klassische Musik, Oper, Konzerte und Musikjournalismus in hoher Qualität.',
+          descFR: 'Musique classique, opéra et concerts en haute qualité.'
+        },
+        {
+          id: 'wdr3',
+          name: 'WDR 3',
+          short: 'WDR 3',
+          network: 'WDR (ARD)',
+          region: 'NRW',
+          category: 'culture',
+          speech: false,
+          color: 'linear-gradient(135deg,#581c87,#9333ea)',
+          url: 'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3',
+          homepage: 'https://www1.wdr.de/radio/wdr3/',
+          format: 'MP3 256k',
+          descDE: 'Kulturradio für NRW: Klassik, Jazz, Hörspiel und Kulturfeatures.',
+          descFR: 'Radio culturelle de NRW : classique, jazz et essais culturels.'
+        },
+        {
+          id: 'ndr-kultur',
+          name: 'NDR Kultur',
+          short: 'NDR K',
+          network: 'NDR (ARD)',
+          region: 'Nord',
+          category: 'culture',
+          speech: false,
+          color: 'linear-gradient(135deg,#701a75,#c026d3)',
+          url: 'https://icecast.ndr.de/ndr/ndrkultur/live/mp3/128/stream.mp3',
+          homepage: 'https://www.ndr.de/kultur/',
+          format: 'MP3 128k',
+          descDE: 'Klassische Musik, Buchbesprechungen und Kunst aus Norddeutschland.',
+          descFR: 'Musique classique, critiques littéraires et arts du nord de l’Allemagne.'
+        },
+        {
+          id: 'swr-kultur',
+          name: 'SWR Kultur',
+          short: 'SWR K',
+          network: 'SWR (ARD)',
+          region: 'Südwest',
+          category: 'culture',
+          speech: false,
+          color: 'linear-gradient(135deg,#831843,#db2777)',
+          url: 'https://liveradio.swr.de/sw282p3/swr2/play.mp3',
+          homepage: 'https://www.swr.de/swrkultur/',
+          format: 'MP3 128k',
+          descDE: 'Kultur, Literatur, Wissenschaft und klassische Musik (ehemals SWR2).',
+          descFR: 'Culture, littérature, sciences et musique classique (anciennement SWR2).'
+        },
+        {
+          id: 'rbb-radio3',
+          name: 'rbb radio3',
+          short: 'rbb 3',
+          network: 'rbb (ARD)',
+          region: 'Berlin/BB',
+          category: 'culture',
+          speech: false,
+          color: 'linear-gradient(135deg,#881337,#e11d48)',
+          url: 'https://dispatcher.rndfnk.com/rbb/rbbkultur/live/mp3/high',
+          homepage: 'https://www.radiodrei.de',
+          format: 'MP3 High',
+          descDE: 'Kultur, Klassik, Jazz und Berliner Bühnenleben.',
+          descFR: 'Culture, classique, jazz et scène artistique berlinoise.'
+        },
+        {
+          id: 'mdr-kultur',
+          name: 'MDR Kultur',
+          short: 'MDR K',
+          network: 'MDR (ARD)',
+          region: 'Mitteldeutschland',
+          category: 'culture',
+          speech: false,
+          color: 'linear-gradient(135deg,#3730a3,#6366f1)',
+          url: 'https://dispatcher.rndfnk.com/mdr/284310/0/mp3/128/stream.mp3',
+          homepage: 'https://www.mdr.de/kultur/',
+          format: 'MP3 128k',
+          descDE: 'Kultur, Literatur, Film, Theater und anspruchsvolle Musik.',
+          descFR: 'Culture, littérature, cinéma, théâtre et musique variée.'
+        },
+        {
+          id: 'bremen-zwei',
+          name: 'Bremen Zwei',
+          short: 'RB 2',
+          network: 'Radio Bremen (ARD)',
+          region: 'Bremen',
+          category: 'culture',
+          speech: false,
+          color: 'linear-gradient(135deg,#0f766e,#0d9488)',
+          url: 'https://icecast.radiobremen.de/rb/bremenzwei/live/mp3/128/stream.mp3',
+          homepage: 'https://www.bremenzwei.de',
+          format: 'MP3 128k',
+          descDE: 'Entspannte Kultur, Gespräche, Soul, Jazz und Singer-Songwriter.',
+          descFR: 'Culture détendue, entretiens, soul, jazz et chansons acoustiques.'
+        },
+        {
+          id: 'sr2',
+          name: 'SR 2 KulturRadio',
+          short: 'SR 2',
+          network: 'SR (ARD)',
+          region: 'Saarland',
+          category: 'culture',
+          speech: false,
+          color: 'linear-gradient(135deg,#155e75,#0891b2)',
+          url: 'https://liveradio.sr.de/sr/sr2/mp3/128/stream.mp3',
+          homepage: 'https://www.sr.de/sr/sr2/',
+          format: 'MP3 128k',
+          descDE: 'Kultur, deutsch-französische Themen, Klassik und Jazz aus dem Saarland.',
+          descFR: 'Culture, thèmes franco-allemands, classique et jazz de la Sarre.'
+        },
+
+        // --- POP, JUGEND & REGIONAL ---
+        {
+          id: 'cosmo',
+          name: 'COSMO',
+          short: 'COSMO',
+          network: 'WDR / rbb / RB',
+          region: 'Bundesweit',
+          category: 'pop',
+          speech: false,
+          color: 'linear-gradient(135deg,#b45309,#f59e0b)',
+          url: 'https://wdr-cosmo-live.icecastssl.wdr.de/wdr/cosmo/live/mp3/128/stream.mp3',
+          homepage: 'https://www1.wdr.de/radio/cosmo/',
+          format: 'MP3 128k',
+          descDE: 'Global Pop, internationale Perspektiven und mehrsprachige Sendungen.',
+          descFR: 'Pop internationale, actualités multiculturelles et émissions multilingues.'
+        },
+        {
+          id: '1live',
+          name: '1LIVE',
+          short: '1LIVE',
+          network: 'WDR (ARD)',
+          region: 'NRW',
+          category: 'pop',
+          speech: false,
+          color: 'linear-gradient(135deg,#be123c,#f43f5e)',
+          url: 'https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3',
+          homepage: 'https://www1.wdr.de/radio/1live/',
+          format: 'MP3 128k',
+          descDE: 'Junge Popkultur, aktuelle Charts und moderne Alltagssprache.',
+          descFR: 'Culture jeune, hits actuels et allemand courant contemporain.'
+        },
+        {
+          id: 'swr3',
+          name: 'SWR3',
+          short: 'SWR3',
+          network: 'SWR (ARD)',
+          region: 'Südwest',
+          category: 'pop',
+          speech: false,
+          color: 'linear-gradient(135deg,#c2410c,#fb923c)',
+          url: 'https://liveradio.swr.de/sw282p3/swr3/play.mp3',
+          homepage: 'https://www.swr3.de',
+          format: 'MP3 128k',
+          descDE: 'Popmusik, Comedy, Moderation und Nachrichten aus Baden-Baden.',
+          descFR: 'Pop, humour, animation et actualités depuis Baden-Baden.'
+        },
+        {
+          id: 'bayern3',
+          name: 'Bayern 3',
+          short: 'BR 3',
+          network: 'BR (ARD)',
+          region: 'Bayern',
+          category: 'pop',
+          speech: false,
+          color: 'linear-gradient(135deg,#0284c7,#38bdf8)',
+          url: 'https://dispatcher.rndfnk.com/br/br3/live/mp3/mid',
+          homepage: 'https://www.bayern3.de',
+          format: 'MP3 128k',
+          descDE: 'Aktuelle Hits, Unterhaltung und Nachrichten aus München.',
+          descFR: 'Hits actuels, divertissement et infos depuis Munich.'
+        },
+        {
+          id: 'ndr2',
+          name: 'NDR 2',
+          short: 'NDR 2',
+          network: 'NDR (ARD)',
+          region: 'Nord',
+          category: 'pop',
+          speech: false,
+          color: 'linear-gradient(135deg,#0369a1,#2563eb)',
+          url: 'https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3',
+          homepage: 'https://www.ndr.de/ndr2/',
+          format: 'MP3 128k',
+          descDE: 'Pop, Rock, Sport und Kurier-Nachrichten aus Norddeutschland.',
+          descFR: 'Pop, rock, sport et bulletins d’info du nord de l’Allemagne.'
+        },
+        {
+          id: 'fritz',
+          name: 'rbb Fritz',
+          short: 'FRITZ',
+          network: 'rbb (ARD)',
+          region: 'Berlin/BB',
+          category: 'pop',
+          speech: false,
+          color: 'linear-gradient(135deg,#15803d,#22c55e)',
+          url: 'https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/mid',
+          homepage: 'https://www.fritz.de',
+          format: 'MP3 128k',
+          descDE: 'Jugendradio aus Berlin-Brandenburg — Indie, Hip-Hop und Blue Moon Talk.',
+          descFR: 'Radio jeune de Berlin-Brandebourg : indie, hip-hop et débats.'
+        },
+        {
+          id: 'radioeins',
+          name: 'rbb radioeins',
+          short: 'r1',
+          network: 'rbb (ARD)',
+          region: 'Berlin/BB',
+          category: 'pop',
+          speech: false,
+          color: 'linear-gradient(135deg,#b91c1c,#f97316)',
+          url: 'https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/128/stream.mp3',
+          homepage: 'https://www.radioeins.de',
+          format: 'MP3 128k',
+          descDE: 'Nur für Erwachsene: Alternative Musik, Popkultur und intelligente Moderation.',
+          descFR: 'Musique alternative, culture pop et chroniques berlinoises.'
+        },
+        {
+          id: 'njoy',
+          name: 'N-JOY',
+          short: 'N-JOY',
+          network: 'NDR (ARD)',
+          region: 'Nord',
+          category: 'pop',
+          speech: false,
+          color: 'linear-gradient(135deg,#4338ca,#818cf8)',
+          url: 'https://icecast.ndr.de/ndr/njoy/live/mp3/128/stream.mp3',
+          homepage: 'https://www.n-joy.de',
+          format: 'MP3 128k',
+          descDE: 'Das junge Radioprogramm des NDR — werbefrei mit aktuellen Sounds.',
+          descFR: 'Le programme jeune sans publicité de la NDR.'
+        }
+      ];
+
+      const I18N = {
+        de: {
+          title: 'Deutschland Radio',
+          subtitle: 'Öffentlich-rechtliche Live-Streams • Direkte Quellen',
+          discover: 'Verzeichnis',
+          add: 'Sender +',
+          compact: 'Kompakt',
+          compactExit: 'Vollansicht',
+          legal: 'Rechtliches',
+          officialSite: 'Offizielle Senderseite',
+          searchPlaceholder: 'Sender, Region, Thema suchen (z. B. Dlf, WDR 5, Nachrichten, Klassik)…',
+          allRegions: 'Alle Regionen',
+          showMap: 'Karte',
+          mapTitle: 'Deutschland · Regionen',
+          mapHint: 'Scrollen oder wählen Sie eine Region',
+          themeAuto: 'Auto',
+          themeLight: 'Tag',
+          themeDark: 'Nacht',
+          catAll: 'Alle',
+          catFav: 'Favoriten',
+          catNews: 'Nachrichten & Wort',
+          catCulture: 'Kultur & Klassik',
+          catPop: 'Pop & Jugend',
+          catCustom: 'Eigene / Frei',
+          ready: 'Bereit',
+          connecting: 'Verbinde…',
+          live: 'LIVE',
+          paused: 'Pausiert',
+          error: 'Stream-Fehler',
+          retry: '↻ Erneut verbinden',
+          speechBadge: 'Wort / DaF',
+          customBadge: 'Eigener Stream',
+          stationsCount: (n) => `${n} Sender`,
+          emptySearch: 'Keine Sender für diesen Filter gefunden.',
+          emptyFav: 'Noch keine Favoriten gespeichert. Klicken Sie auf ★ bei einem Sender.',
+          emptyCustom: 'Noch keine eigenen Sender. Klicken Sie oben auf „Sender +“ oder „Verzeichnis“.',
+          sleepOff: '⏱ Timer: Aus',
+          sleepTriggered: 'Sleep-Timer abgelaufen — Wiedergabe gestoppt.',
+          favAdded: 'Zu Favoriten hinzugefügt',
+          favRemoved: 'Aus Favoriten entfernt',
+          customAdded: 'Sender hinzugefügt',
+          customRemoved: 'Sender entfernt',
+          invalidUrl: 'Bitte eine gültige HTTPS-Stream-URL (https://…) eingeben.',
+          legalStripTitle: 'Direktes Client-Streaming (Kein Re-Streaming):',
+          legalStripText: 'Alle vorinstallierten Sender streamen direkt von den offiziellen HTTPS-Servern von ARD & Deutschlandradio ohne fremde Logos. Für gewerbliche Weiterverbreitung gelten GEMA/Sender-AGB; nutzen Sie dafür ggf. geprüfte Creative-Commons-/GEMA-freie Streams.',
+          details: 'Details',
+          rbSearching: 'Suche im offenen Verzeichnis (radio-browser.info)…',
+          rbNone: 'Keine passenden HTTPS-Sender gefunden.',
+          rbError: 'Verzeichnis derzeit nicht erreichbar (Offline oder blockiert).',
+          rbAddBtn: 'Hinzufügen',
+          rbAddedBtn: 'Vorhanden',
+          modalAddTitle: 'Eigenen Sender hinzufügen',
+          modalDiscoverTitle: 'Offenes Verzeichnis (Radio-Browser.info)',
+          modalLegalTitle: 'Urheberrecht, Lizenzen & Einbindung',
+          lblCsName: 'Sendername *',
+          lblCsUrl: 'Direkte HTTPS Stream-URL (.mp3 / .aac / .ogg) *',
+          lblCsCat: 'Kategorie',
+          lblCsRegion: 'Region / Herkunft',
+          lblCsHome: 'Offizielle Website (optional, HTTPS)',
+          lblCsDesc: 'Kurzbeschreibung (optional)',
+          discoverHelp: 'Durchsuchen Sie das freie Open-Source-Verzeichnis nach deutschen HTTPS-Sendern, Wortprogrammen oder Creative-Commons-Streams.',
+          legalBodyHtml: `
+            <strong>1. Reine Client-Verbindung (kein Re-Streaming):</strong>
+            <ul>
+              <li>Dieser Player speichert, kopiert und überträgt keine Audiodaten über eigene Server. Ihr Browser verbindet sich direkt mit den offiziellen HTTPS-Streams der jeweiligen Rundfunkanstalten.</li>
+              <li>Alle Oberflächenelemente, Icons und Sender-Monogramme sind 100 % eigenständige SVGs/Typografie (keine geschützten Senderlogos).</li>
+            </ul>
+            <strong>2. Öffentliche Sender (ARD &amp; Deutschlandradio) vs. GEMA-freie Nutzung:</strong>
+            <ul>
+              <li><strong>Persönlicher &amp; pädagogischer Gebrauch (DaF-Unterricht / Portfolio):</strong> Die offiziellen Direktstreams von Deutschlandradio (Dlf, Dlf Kultur, Dlf Nova) und den ARD-Anstalten (WDR, NDR, BR, SWR, hr, rbb, MDR, SR, Radio Bremen) sind frei zugänglich und klar mit Quelle &amp; Website verlinkt.</li>
+              <li><strong>Wichtiger Hinweis zu Musikrechten (GEMA/GVL):</strong> Rundfunkanstalten lizenzieren ihre eigenen Ausstrahlungen. Wenn Sie diese Seite auf einer <em>kommerziellen</em> Website öffentlich einbetten, prüfen Sie bitte die Nutzungsbedingungen der Sender bzw. GEMA-Tarife oder nutzen Sie ausschließlich eigene <strong>Creative-Commons- / GEMA-freie Streams</strong> über <em>Verzeichnis</em> oder <em>Sender +</em>.</li>
+            </ul>
+            <strong>3. Einbettung in andere Projekte (Iframe-Parameter):</strong>
+            <ul>
+              <li><code>deutschland-radio.html?lang=fr</code> (Französisch) • <code>?theme=auto|light|dark</code> (Design) • <code>?compact=1</code> (Mini-Player-Ansicht).</li>
+            </ul>`,
+          btnCancel: 'Abbrechen',
+          btnSave: 'Speichern & Abspielen',
+          btnSearch: 'Suchen',
+          btnOk: 'Verstanden'
+        },
+        fr: {
+          title: 'Deutschland Radio',
+          subtitle: 'Flux directs du service public allemand • Sources officielles',
+          discover: 'Annuaire',
+          add: 'Station +',
+          compact: 'Compact',
+          compactExit: 'Vue complète',
+          legal: 'Mentions',
+          officialSite: 'Site officiel',
+          searchPlaceholder: 'Rechercher une station, région, thème (ex. Dlf, WDR 5, actualités, classique)…',
+          allRegions: 'Toutes les régions',
+          showMap: 'Carte',
+          mapTitle: 'Allemagne · Régions',
+          mapHint: 'Faites défiler ou cliquez sur une région',
+          themeAuto: 'Auto',
+          themeLight: 'Clair',
+          themeDark: 'Sombre',
+          catAll: 'Toutes',
+          catFav: 'Favoris',
+          catNews: 'Info & Parole',
+          catCulture: 'Culture & Classique',
+          catPop: 'Pop & Jeunes',
+          catCustom: 'Perso / Libre',
+          ready: 'Prêt',
+          connecting: 'Connexion…',
+          live: 'EN DIRECT',
+          paused: 'En pause',
+          error: 'Erreur de flux',
+          retry: '↻ Reconnecter',
+          speechBadge: 'Parlé / DaF',
+          customBadge: 'Flux perso',
+          stationsCount: (n) => `${n} station${n > 1 ? 's' : ''}`,
+          emptySearch: 'Aucune station ne correspond à ce filtre.',
+          emptyFav: 'Aucun favori enregistré. Cliquez sur ★ sur une station.',
+          emptyCustom: 'Aucune station personnalisée. Cliquez sur « Station + » ou « Annuaire ».',
+          sleepOff: '⏱ Minuteur : Off',
+          sleepTriggered: 'Minuteur terminé — lecture arrêtée.',
+          favAdded: 'Ajouté aux favoris',
+          favRemoved: 'Retiré des favoris',
+          customAdded: 'Station ajoutée',
+          customRemoved: 'Station supprimée',
+          invalidUrl: 'Veuillez saisir une URL de flux HTTPS valide (https://…).',
+          legalStripTitle: 'Streaming client direct (sans rediffusion) :',
+          legalStripText: 'Les stations préinstallées se connectent directement aux flux HTTPS officiels ARD & Deutschlandradio, sans logos tiers. Pour un usage commercial public, vérifiez les droits GEMA ou ajoutez des flux Creative Commons / libres.',
+          details: 'Détails',
+          rbSearching: 'Recherche dans l’annuaire libre (radio-browser.info)…',
+          rbNone: 'Aucune station HTTPS correspondante trouvée.',
+          rbError: 'Annuaire indisponible (hors-ligne ou bloqué).',
+          rbAddBtn: 'Ajouter',
+          rbAddedBtn: 'Ajoutée',
+          modalAddTitle: 'Ajouter une station personnalisée',
+          modalDiscoverTitle: 'Annuaire libre (Radio-Browser.info)',
+          modalLegalTitle: 'Droits d’auteur, licences & intégration',
+          lblCsName: 'Nom de la station *',
+          lblCsUrl: 'URL de flux HTTPS directe (.mp3 / .aac / .ogg) *',
+          lblCsCat: 'Catégorie',
+          lblCsRegion: 'Région / Origine',
+          lblCsHome: 'Site officiel (optionnel, HTTPS)',
+          lblCsDesc: 'Brève description (optionnel)',
+          discoverHelp: 'Recherchez dans l’annuaire libre des stations allemandes HTTPS, radios parlées ou flux Creative Commons.',
+          legalBodyHtml: `
+            <strong>1. Connexion client directe (aucune rediffusion) :</strong>
+            <ul>
+              <li>Ce lecteur n’héberge, n’enregistre et ne rediffuse aucun flux audio. Votre navigateur se connecte directement aux flux HTTPS officiels des radiodiffuseurs.</li>
+              <li>Tous les éléments d’interface, icônes et monogrammes sont des SVG/typographies 100 % originaux (aucun logo protégé de station).</li>
+            </ul>
+            <strong>2. Service public allemand (ARD &amp; Deutschlandradio) vs flux libres de droits :</strong>
+            <ul>
+              <li><strong>Usage personnel &amp; pédagogique (cours d’allemand / portfolio) :</strong> Les flux directs officiels de Deutschlandradio et de l’ARD sont accessibles librement avec attribution claire et lien vers le site officiel.</li>
+              <li><strong>Remarque importante (GEMA / droits musicaux) :</strong> Les radios publiques paient leurs propres licences de diffusion. Pour une intégration publique sur un site <em>commercial</em>, vérifiez les conditions des diffuseurs / droits GEMA ou privilégiez des flux vérifiés <strong>Creative Commons / sans GEMA</strong> via <em>Annuaire</em> ou <em>Station +</em>.</li>
+            </ul>
+            <strong>3. Intégration dans d’autres projets (paramètres iframe) :</strong>
+            <ul>
+              <li><code>deutschland-radio.html?lang=fr</code> (français) • <code>?theme=auto|light|dark</code> (thème) • <code>?compact=1</code> (mini-lecteur).</li>
+            </ul>`,
+          btnCancel: 'Annuler',
+          btnSave: 'Enregistrer & Écouter',
+          btnSearch: 'Rechercher',
+          btnOk: 'Compris'
+        }
+      };
+
+      const audio = document.getElementById('audio-el');
+
+      let state = {
+        lang: 'de',
+        themeMode: 'auto', // 'auto' | 'light' | 'dark'
+        compact: false,
+        category: 'all',
+        currentId: 'dlf',
+        volume: 0.85,
+        muted: false,
+        favorites: ['dlf', 'dlf-kultur', 'wdr5'],
+        customStations: []
+      };
+
+      const REGION_COORDS = {
+        all:               { x: 69, y: 84,  short: 'DE',  nationwide: true },
+        Bundesweit:        { x: 69, y: 84,  short: 'DE',  nationwide: true },
+        Nord:              { x: 64, y: 30,  short: 'NDR', nationwide: false },
+        Bremen:            { x: 52, y: 38,  short: 'HB',  nationwide: false },
+        'Berlin/BB':       { x: 102, y: 53, short: 'B',   nationwide: false },
+        NRW:               { x: 31, y: 82,  short: 'NRW', nationwide: false },
+        Mitteldeutschland: { x: 88, y: 78,  short: 'MDR', nationwide: false },
+        Hessen:            { x: 54, y: 97,  short: 'HE',  nationwide: false },
+        Saarland:          { x: 29, y: 118, short: 'SL',  nationwide: false },
+        'Südwest':         { x: 47, y: 127, short: 'SW',  nationwide: false },
+        Bayern:            { x: 92, y: 132, short: 'BY',  nationwide: false }
+      };
+
+      let regionMapOpen = false;
+      let focusedMapRegion = 'all';
+      let mapScrollRaf = null;
+      let ignoreMapScrollUntil = 0;
+
+      let playbackStatus = 'ready'; // ready | loading | playing | paused | error
+      let activePlayReqId = 0;
+      let elapsedSec = 0;
+      let elapsedInterval = null;
+      let sleepEndTime = null;
+      let sleepInterval = null;
+      let toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeHttpsUrl(raw) {
+        try {
+          const u = new URL(String(raw || '').trim());
+          if (u.protocol !== 'https:') return '';
+          return u.href;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (parsed.lang === 'de' || parsed.lang === 'fr') state.lang = parsed.lang;
+              if (parsed.themeMode === 'auto' || parsed.themeMode === 'light' || parsed.themeMode === 'dark') {
+                state.themeMode = parsed.themeMode;
+              } else if (typeof parsed.dark === 'boolean') {
+                state.themeMode = parsed.dark ? 'dark' : 'auto';
+              }
+              if (typeof parsed.volume === 'number' && Number.isFinite(parsed.volume)) {
+                state.volume = Math.min(1, Math.max(0, parsed.volume));
+              }
+              if (typeof parsed.currentId === 'string') state.currentId = parsed.currentId;
+              if (Array.isArray(parsed.favorites)) {
+                state.favorites = parsed.favorites.filter(x => typeof x === 'string').slice(0, 100);
+              }
+              if (Array.isArray(parsed.customStations)) {
+                state.customStations = parsed.customStations
+                  .filter(s => s && typeof s === 'object' && sanitizeHttpsUrl(s.url))
+                  .slice(0, 80)
+                  .map(s => ({
+                    id: String(s.id || ('custom_' + Date.now())),
+                    name: String(s.name || 'Custom Radio').slice(0, 60),
+                    short: String(s.short || makeShortCode(s.name || 'FM')).slice(0, 5),
+                    network: String(s.network || 'Custom / Frei').slice(0, 40),
+                    region: String(s.region || 'Frei').slice(0, 40),
+                    category: ['news', 'culture', 'pop', 'custom'].includes(s.category) ? s.category : 'custom',
+                    speech: !!s.speech,
+                    isCustom: true,
+                    color: 'linear-gradient(135deg,#0f766e,#0284c7)',
+                    url: sanitizeHttpsUrl(s.url),
+                    homepage: sanitizeHttpsUrl(s.homepage) || '',
+                    format: String(s.format || 'HTTPS').slice(0, 16),
+                    descDE: String(s.descDE || 'Benutzerdefinierter HTTPS-Live-Stream.').slice(0, 160),
+                    descFR: String(s.descFR || s.descDE || 'Flux HTTPS personnalisé.').slice(0, 160)
+                  }));
+              }
+            }
+          }
+        } catch (_) {}
+
+        // Apply optional URL parameters for clean portfolio / iframe embedding
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('lang') === 'fr' || params.get('lang') === 'de') state.lang = params.get('lang');
+        if (params.get('theme') === 'dark') state.themeMode = 'dark';
+        if (params.get('theme') === 'light') state.themeMode = 'light';
+        if (params.get('theme') === 'auto') state.themeMode = 'auto';
+        if (params.get('compact') === '1') state.compact = true;
+        if (params.get('station')) state.currentId = params.get('station');
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            lang: state.lang,
+            themeMode: state.themeMode,
+            volume: state.volume,
+            currentId: state.currentId,
+            favorites: state.favorites,
+            customStations: state.customStations
+          }));
+        } catch (_) {}
+      }
+
+      function makeShortCode(name) {
+        const clean = String(name || 'FM').replace(/[^a-zA-Z0-9ÄÖÜäöüß\s]/g, '').trim();
+        const words = clean.split(/\s+/).filter(Boolean);
+        if (words.length >= 2) return (words[0].slice(0, 2) + words[1].slice(0, 2)).toUpperCase();
+        return clean.slice(0, 4).toUpperCase() || 'FM';
+      }
+
+      function t() {
+        return I18N[state.lang] || I18N.de;
+      }
+
+      function getAllStations() {
+        return [...BUILTIN_STATIONS, ...state.customStations];
+      }
+
+      function getStationById(id) {
+        return getAllStations().find(s => s.id === id) || BUILTIN_STATIONS[0];
+      }
+
+      function getFilteredStations() {
+        const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+        const region = document.getElementById('region-select').value;
+        return getAllStations().filter(st => {
+          if (state.category === 'fav' && !state.favorites.includes(st.id)) return false;
+          if (state.category === 'custom' && !st.isCustom) return false;
+          if (['news', 'culture', 'pop'].includes(state.category) && st.category !== state.category) return false;
+          if (region !== 'all' && st.region !== region) return false;
+          if (query) {
+            const hay = `${st.name} ${st.network} ${st.region} ${st.descDE} ${st.descFR} ${st.category}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function formatDuration(sec) {
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+        return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+      }
+
+      function startElapsedTimer(reset) {
+        if (reset) elapsedSec = 0;
+        stopElapsedTimer();
+        updateTimerText();
+        elapsedInterval = setInterval(() => {
+          elapsedSec++;
+          updateTimerText();
+        }, 1000);
+      }
+
+      function stopElapsedTimer() {
+        if (elapsedInterval) {
+          clearInterval(elapsedInterval);
+          elapsedInterval = null;
+        }
+      }
+
+      function updateTimerText() {
+        const txt = formatDuration(elapsedSec);
+        document.getElementById('stage-timer').textContent = txt;
+        document.getElementById('dock-timer').textContent = txt;
+        if (playbackStatus === 'playing') broadcastRadioState();
+      }
+
+      function syncDockVisibility() {
+        const dockEl = document.getElementById('player-dock');
+        if (!dockEl) return;
+        const showDock = !state.compact && (playbackStatus === 'playing' || playbackStatus === 'loading');
+        dockEl.classList.toggle('dock-open', showDock);
+        dockEl.setAttribute('aria-hidden', String(!showDock));
+        document.body.classList.toggle('dock-visible', showDock);
+      }
+
+      function broadcastRadioState() {
+        if (!window.parent || window.parent === window) return;
+        try {
+          const st = getStationById(state.currentId);
+          const targetOrigin = (window.location.origin && window.location.origin !== 'null')
+            ? window.location.origin
+            : '*';
+          window.parent.postMessage({
+            type: 'osirisRadioState',
+            payload: {
+              status: playbackStatus,
+              playing: playbackStatus === 'playing',
+              loading: playbackStatus === 'loading',
+              muted: state.muted || state.volume === 0,
+              volume: state.volume,
+              lang: state.lang,
+              timer: formatDuration(elapsedSec),
+              station: {
+                id: st.id,
+                name: st.name,
+                short: st.short,
+                color: st.color,
+                network: st.network,
+                region: st.region
+              }
+            }
+          }, targetOrigin);
+        } catch (_) {}
+      }
+
+      function updatePlaybackUI() {
+        const lang = t();
+        const pill = document.getElementById('stage-live-pill');
+        const statusTxt = document.getElementById('stage-status-text');
+        const dockStatus = document.getElementById('dock-status');
+        const retryBtn = document.getElementById('btn-retry-stream');
+        const eq = document.getElementById('stage-eq');
+        const stageIco = document.getElementById('stage-play-ico');
+        const dockIco = document.getElementById('dock-play-ico');
+
+        pill.className = 'live-pill';
+        retryBtn.classList.add('hidden');
+        eq.classList.remove('playing');
+
+        let label = lang.ready;
+        let showPause = false;
+
+        if (playbackStatus === 'loading') {
+          pill.classList.add('is-loading');
+          label = lang.connecting;
+          showPause = true;
+        } else if (playbackStatus === 'playing') {
+          pill.classList.add('is-live');
+          label = lang.live;
+          eq.classList.add('playing');
+          showPause = true;
+        } else if (playbackStatus === 'paused') {
+          label = lang.paused;
+        } else if (playbackStatus === 'error') {
+          pill.classList.add('is-error');
+          label = lang.error;
+          retryBtn.classList.remove('hidden');
+        }
+
+        statusTxt.textContent = label;
+        dockStatus.textContent = label;
+        const iconPath = showPause
+          ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+          : '<path d="M8 5v14l11-7z"/>';
+        stageIco.innerHTML = iconPath;
+        dockIco.innerHTML = iconPath;
+        syncDockVisibility();
+        broadcastRadioState();
+      }
+
+      function updateStageMeta() {
+        const st = getStationById(state.currentId);
+        const lang = t();
+        const isFav = state.favorites.includes(st.id);
+
+        document.getElementById('stage-badge').style.background = st.color;
+        document.getElementById('stage-badge-code').textContent = st.short;
+        document.getElementById('stage-title').textContent = st.name;
+        document.getElementById('stage-desc').textContent = state.lang === 'fr' ? (st.descFR || st.descDE) : st.descDE;
+        document.getElementById('stage-region-pill').textContent = st.region;
+        document.getElementById('stage-broadcaster').textContent = st.network;
+        document.getElementById('stage-format').textContent = st.format || 'HTTPS';
+
+        const homeLink = document.getElementById('stage-homepage');
+        if (st.homepage) {
+          homeLink.href = st.homepage;
+          homeLink.classList.remove('hidden');
+        } else {
+          homeLink.classList.add('hidden');
+        }
+
+        const favBtn = document.getElementById('stage-fav-btn');
+        favBtn.style.color = isFav ? '#facc15' : '#ffffff';
+        favBtn.querySelector('polygon').setAttribute('fill', isFav ? '#facc15' : 'none');
+
+        document.getElementById('dock-badge').style.background = st.color;
+        document.getElementById('dock-badge').textContent = st.short;
+        document.getElementById('dock-name').textContent = st.name;
+        document.title = playbackStatus === 'playing' ? `▶ ${st.name} — ${lang.title}` : `${lang.title} — Live Webplayer`;
+
+        if ('mediaSession' in navigator) {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: st.name,
+              artist: st.network,
+              album: `${lang.title} • ${st.region}`
+            });
+          } catch (_) {}
+        }
+        broadcastRadioState();
+      }
+
+      function selectStation(id, autoPlay) {
+        const st = getStationById(id);
+        state.currentId = st.id;
+        saveState();
+        updateStageMeta();
+        renderStations();
+
+        if (autoPlay) {
+          startStream(st);
+        } else {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          stopElapsedTimer();
+          elapsedSec = 0;
+          updateTimerText();
+          playbackStatus = 'ready';
+          updatePlaybackUI();
+        }
+      }
+
+      function startStream(st) {
+        const safeUrl = sanitizeHttpsUrl(st.url);
+        if (!safeUrl) {
+          playbackStatus = 'error';
+          updatePlaybackUI();
+          return;
+        }
+        const reqId = ++activePlayReqId;
+        playbackStatus = 'loading';
+        updatePlaybackUI();
+        stopElapsedTimer();
+        elapsedSec = 0;
+        updateTimerText();
+
+        audio.pause();
+        audio.src = safeUrl;
+        audio.volume = state.muted ? 0 : state.volume;
+        audio.load();
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            if (reqId !== activePlayReqId) return;
+            if (err && err.name === 'AbortError') return;
+            playbackStatus = 'error';
+            updatePlaybackUI();
+          });
+        }
+      }
+
+      window.togglePlay = function () {
+        if (playbackStatus === 'playing' || playbackStatus === 'loading') {
+          activePlayReqId++;
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          stopElapsedTimer();
+          playbackStatus = 'paused';
+          updatePlaybackUI();
+          updateStageMeta();
+        } else {
+          startStream(getStationById(state.currentId));
+        }
+      };
+
+      window.reconnectStream = function () {
+        startStream(getStationById(state.currentId));
+      };
+
+      window.playRelative = function (delta) {
+        const list = getFilteredStations();
+        const pool = list.length ? list : getAllStations();
+        let idx = pool.findIndex(s => s.id === state.currentId);
+        if (idx === -1) idx = 0;
+        else idx = (idx + delta + pool.length) % pool.length;
+        selectStation(pool[idx].id, true);
+      };
+
+      window.setVolume = function (val) {
+        const v = Math.min(1, Math.max(0, parseFloat(val) || 0));
+        state.volume = v;
+        state.muted = v === 0;
+        audio.volume = v;
+        updateVolumeIcon();
+        saveState();
+      };
+
+      window.toggleMute = function () {
+        state.muted = !state.muted;
+        audio.volume = state.muted ? 0 : state.volume;
+        document.getElementById('vol-slider').value = state.muted ? 0 : state.volume;
+        updateVolumeIcon();
+      };
+
+      function updateVolumeIcon() {
+        const ico = document.getElementById('ico-vol');
+        if (state.muted || state.volume === 0) {
+          ico.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+        } else {
+          ico.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+        }
+        broadcastRadioState();
+      }
+
+      window.setSleepTimer = function (minutesRaw) {
+        const mins = parseInt(minutesRaw, 10) || 0;
+        if (sleepInterval) { clearInterval(sleepInterval); sleepInterval = null; }
+        const badge = document.getElementById('sleep-countdown');
+        if (mins <= 0) {
+          sleepEndTime = null;
+          badge.classList.add('hidden');
+          return;
+        }
+        sleepEndTime = Date.now() + mins * 60 * 1000;
+        badge.classList.remove('hidden');
+        const tick = () => {
+          const left = Math.max(0, Math.ceil((sleepEndTime - Date.now()) / 1000));
+          badge.textContent = `⏱ ${formatDuration(left)}`;
+          if (left <= 0) {
+            clearInterval(sleepInterval);
+            sleepInterval = null;
+            sleepEndTime = null;
+            badge.classList.add('hidden');
+            document.getElementById('sleep-select').value = '0';
+            if (playbackStatus === 'playing' || playbackStatus === 'loading') window.togglePlay();
+            showToast(t().sleepTriggered);
+          }
+        };
+        tick();
+        sleepInterval = setInterval(tick, 1000);
+      };
+
+      window.toggleFavorite = function (id, evt) {
+        if (evt) evt.stopPropagation();
+        const idx = state.favorites.indexOf(id);
+        if (idx === -1) {
+          state.favorites.push(id);
+          showToast(t().favAdded);
+        } else {
+          state.favorites.splice(idx, 1);
+          showToast(t().favRemoved);
+        }
+        saveState();
+        updateStageMeta();
+        renderCategories();
+        renderStations();
+      };
+
+      window.toggleCurrentFavorite = function () {
+        window.toggleFavorite(state.currentId);
+      };
+
+      window.deleteCustomStation = function (id, evt) {
+        if (evt) evt.stopPropagation();
+        state.customStations = state.customStations.filter(s => s.id !== id);
+        state.favorites = state.favorites.filter(f => f !== id);
+        if (state.currentId === id) {
+          selectStation('dlf', false);
+        }
+        saveState();
+        populateRegions();
+        renderCategories();
+        renderStations();
+        showToast(t().customRemoved);
+      };
+
+      function resolveRegionCoord(region) {
+        if (!region || region === 'all') return REGION_COORDS.all;
+        if (REGION_COORDS[region]) return REGION_COORDS[region];
+        const low = String(region).toLowerCase();
+        if (/hamburg|schleswig|mecklenburg|niedersachsen|nord/.test(low)) return REGION_COORDS.Nord;
+        if (/bremen/.test(low)) return REGION_COORDS.Bremen;
+        if (/berlin|brandenburg/.test(low)) return REGION_COORDS['Berlin/BB'];
+        if (/nrw|nordrhein|westfalen|köln|düsseldorf|ruhr/.test(low)) return REGION_COORDS.NRW;
+        if (/sachsen|thüringen|mitteldeutschland|leipzig|dresden/.test(low)) return REGION_COORDS.Mitteldeutschland;
+        if (/hessen|frankfurt/.test(low)) return REGION_COORDS.Hessen;
+        if (/saar/.test(low)) return REGION_COORDS.Saarland;
+        if (/baden|württemberg|rheinland|pfalz|südwest|stuttgart/.test(low)) return REGION_COORDS['Südwest'];
+        if (/bayern|bavaria|münchen|nürnberg/.test(low)) return REGION_COORDS.Bayern;
+        return REGION_COORDS.Bundesweit;
+      }
+
+      function getRegionListData() {
+        const all = getAllStations();
+        const regions = Array.from(new Set(all.map(s => s.region).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        return [
+          { value: 'all', label: t().allRegions, count: all.length },
+          ...regions.map(r => ({ value: r, label: r, count: all.filter(s => s.region === r).length }))
+        ];
+      }
+
+      function moveMapBeacon(regionVal) {
+        focusedMapRegion = regionVal || 'all';
+        const coord = resolveRegionCoord(focusedMapRegion);
+        const beacon = document.getElementById('map-beacon');
+        if (beacon) {
+          beacon.style.transform = `translate(${coord.x}px, ${coord.y}px)`;
+          beacon.classList.toggle('is-nationwide', !!coord.nationwide);
+        }
+        const activeLabelEl = document.getElementById('map-active-label');
+        if (activeLabelEl) {
+          activeLabelEl.textContent = focusedMapRegion === 'all' ? t().allRegions : focusedMapRegion;
+        }
+        document.querySelectorAll('#region-map-list .region-map-item').forEach(btn => {
+          btn.classList.toggle('is-focused', btn.dataset.region === focusedMapRegion);
+        });
+        document.querySelectorAll('#map-pins .map-pin').forEach(pin => {
+          pin.classList.toggle('is-active', pin.dataset.region === focusedMapRegion);
+        });
+      }
+
+      function renderRegionMap() {
+        const items = getRegionListData();
+        const selectedVal = document.getElementById('region-select').value || 'all';
+        const listEl = document.getElementById('region-map-list');
+        const pinsEl = document.getElementById('map-pins');
+        const countEl = document.getElementById('map-region-count');
+        if (!listEl || !pinsEl) return;
+
+        if (countEl) countEl.textContent = `${items.length - 1}`;
+
+        listEl.innerHTML = items.map(it => `
+          <button type="button" role="option" aria-selected="${it.value === selectedVal}" class="region-map-item ${it.value === selectedVal ? 'is-selected' : ''} ${it.value === focusedMapRegion ? 'is-focused' : ''}" data-region="${escapeHtml(it.value)}">
+            <span class="region-map-item-left">
+              <span class="region-map-dot-ind"></span>
+              <span class="region-map-item-name">${escapeHtml(it.label)}</span>
+            </span>
+            <span class="region-map-item-count">${it.count}</span>
+          </button>
+        `).join('');
+
+        // Render clickable pins for distinct geographic regions
+        const seenCoords = new Set();
+        const pinItems = items.filter(it => it.value !== 'all' && it.value !== 'Bundesweit');
+        pinsEl.innerHTML = pinItems.map(it => {
+          const c = resolveRegionCoord(it.value);
+          const key = `${c.x},${c.y}`;
+          if (seenCoords.has(key)) return '';
+          seenCoords.add(key);
+          return `
+            <g class="map-pin ${it.value === selectedVal ? 'is-active' : ''}" data-region="${escapeHtml(it.value)}">
+              <circle cx="${c.x}" cy="${c.y}" r="3.1"/>
+              <text x="${c.x}" y="${c.y - 5.2}">${escapeHtml(c.short || it.value.slice(0, 3).toUpperCase())}</text>
+              <title>${escapeHtml(it.label)} (${it.count})</title>
+            </g>
+          `;
+        }).join('');
+
+        moveMapBeacon(selectedVal);
+      }
+
+      window.toggleRegionMap = function (forceVal) {
+        regionMapOpen = typeof forceVal === 'boolean' ? forceVal : !regionMapOpen;
+        const panel = document.getElementById('region-map-panel');
+        const btn = document.getElementById('btn-region-map');
+        if (panel) panel.classList.toggle('hidden', !regionMapOpen);
+        if (btn) {
+          btn.classList.toggle('active', regionMapOpen);
+          btn.setAttribute('aria-expanded', String(regionMapOpen));
+        }
+        if (regionMapOpen) {
+          renderRegionMap();
+          const sel = document.getElementById('region-select').value || 'all';
+          const activeItem = Array.from(document.querySelectorAll('#region-map-list .region-map-item'))
+            .find(el => el.dataset.region === sel);
+          if (activeItem) {
+            ignoreMapScrollUntil = Date.now() + 320;
+            activeItem.scrollIntoView({ block: 'nearest' });
+          }
+        }
+      };
+
+      window.onRegionSelectChange = function () {
+        const val = document.getElementById('region-select').value || 'all';
+        renderStations();
+        if (regionMapOpen) {
+          renderRegionMap();
+          moveMapBeacon(val);
+        }
+      };
+
+      function selectRegionFromMap(regionVal) {
+        const sel = document.getElementById('region-select');
+        sel.value = regionVal;
+        renderStations();
+        renderRegionMap();
+        moveMapBeacon(regionVal);
+      }
+
+      function populateRegions() {
+        const sel = document.getElementById('region-select');
+        const prev = sel.value || 'all';
+        const regions = Array.from(new Set(getAllStations().map(s => s.region).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        sel.innerHTML = `<option value="all">${escapeHtml(t().allRegions)}</option>` +
+          regions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+        sel.value = regions.includes(prev) ? prev : 'all';
+        if (regionMapOpen) renderRegionMap();
+      }
+
+      function renderCategories() {
+        const lang = t();
+        const all = getAllStations();
+        const cats = [
+          { id: 'all', label: lang.catAll, count: all.length },
+          { id: 'fav', label: `★ ${lang.catFav}`, count: state.favorites.filter(id => all.some(s => s.id === id)).length },
+          { id: 'news', label: lang.catNews, count: all.filter(s => s.category === 'news').length },
+          { id: 'culture', label: lang.catCulture, count: all.filter(s => s.category === 'culture').length },
+          { id: 'pop', label: lang.catPop, count: all.filter(s => s.category === 'pop').length },
+          { id: 'custom', label: lang.catCustom, count: state.customStations.length }
+        ];
+        const wrap = document.getElementById('cat-pills');
+        wrap.innerHTML = cats.map(c => `
+          <button type="button" role="tab" aria-selected="${state.category === c.id}" class="cat-pill ${state.category === c.id ? 'active' : ''}" data-cat="${c.id}">
+            <span>${escapeHtml(c.label)}</span>
+            <span class="cat-count">${c.count}</span>
+          </button>
+        `).join('');
+      }
+
+      window.renderStations = function () {
+        const lang = t();
+        const list = getFilteredStations();
+        const grid = document.getElementById('station-grid');
+        document.getElementById('grid-count').textContent = lang.stationsCount(list.length);
+
+        const activeCatLabel = {
+          all: lang.catAll,
+          fav: lang.catFav,
+          news: lang.catNews,
+          culture: lang.catCulture,
+          pop: lang.catPop,
+          custom: lang.catCustom
+        }[state.category] || lang.catAll;
+        document.getElementById('grid-heading').textContent = activeCatLabel;
+
+        if (!list.length) {
+          const msg = state.category === 'fav' ? lang.emptyFav : (state.category === 'custom' ? lang.emptyCustom : lang.emptySearch);
+          grid.innerHTML = `<div class="empty-state">${escapeHtml(msg)}</div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map(st => {
+          const isCurrent = st.id === state.currentId;
+          const isFav = state.favorites.includes(st.id);
+          const desc = state.lang === 'fr' ? (st.descFR || st.descDE) : st.descDE;
+          return `
+            <article class="station-card ${isCurrent ? 'active' : ''}" data-station-id="${escapeHtml(st.id)}" tabindex="0" role="button" aria-label="${escapeHtml(st.name)}">
+              <div class="st-badge" style="background:${escapeHtml(st.color)};">
+                <span class="st-badge-code">${escapeHtml(st.short)}</span>
+              </div>
+              <div class="st-info">
+                <div class="st-name">
+                  <span>${escapeHtml(st.name)}</span>
+                  ${isCurrent && playbackStatus === 'playing' ? '<span style="color:var(--live);font-size:0.72rem;font-weight:800;">●</span>' : ''}
+                </div>
+                <div class="st-sub" title="${escapeHtml(desc)}">${escapeHtml(desc)}</div>
+                <div class="st-chips">
+                  <span class="st-chip">${escapeHtml(st.region)}</span>
+                  ${st.speech ? `<span class="st-chip speech">${escapeHtml(lang.speechBadge)}</span>` : ''}
+                  ${st.isCustom ? `<span class="st-chip cc">${escapeHtml(lang.customBadge)}</span>` : ''}
+                </div>
+              </div>
+              <div class="st-actions">
+                <button type="button" class="fav-btn ${isFav ? 'is-fav' : ''}" data-fav-id="${escapeHtml(st.id)}" title="${isFav ? lang.favRemoved : lang.favAdded}" aria-label="Favorit">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+                ${st.isCustom ? `
+                  <button type="button" class="del-custom-btn" data-del-id="${escapeHtml(st.id)}" title="${escapeHtml(lang.customRemoved)}" aria-label="Entfernen">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+                  </button>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+      };
+
+      // ==================== MODALS & CUSTOM STATIONS ====================
+      window.openAddModal = function () {
+        document.getElementById('custom-station-form').reset();
+        document.getElementById('modal-add').classList.remove('hidden');
+        document.getElementById('cs-name').focus();
+      };
+
+      window.openDiscoverModal = function () {
+        document.getElementById('modal-discover').classList.remove('hidden');
+        document.getElementById('rb-query').focus();
+      };
+
+      window.openLegalModal = function () {
+        document.getElementById('modal-legal').classList.remove('hidden');
+      };
+
+      window.closeModal = function (id) {
+        document.getElementById(id).classList.add('hidden');
+      };
+
+      window.saveCustomStation = function (e) {
+        e.preventDefault();
+        const name = document.getElementById('cs-name').value.trim();
+        const safeUrl = sanitizeHttpsUrl(document.getElementById('cs-url').value);
+        if (!name || !safeUrl) {
+          showToast(t().invalidUrl);
+          return;
+        }
+        const safeHome = sanitizeHttpsUrl(document.getElementById('cs-home').value);
+        const category = document.getElementById('cs-category').value;
+        const region = document.getElementById('cs-region').value.trim() || 'Frei';
+        const desc = document.getElementById('cs-desc').value.trim() || 'Benutzerdefinierter HTTPS-Live-Stream.';
+        const newSt = {
+          id: 'custom_' + Date.now(),
+          name: name.slice(0, 60),
+          short: makeShortCode(name),
+          network: 'Custom / Frei',
+          region: region.slice(0, 40),
+          category: ['news', 'culture', 'pop', 'custom'].includes(category) ? category : 'custom',
+          speech: category === 'news',
+          isCustom: true,
+          color: 'linear-gradient(135deg,#0f766e,#0284c7)',
+          url: safeUrl,
+          homepage: safeHome,
+          format: 'HTTPS',
+          descDE: desc.slice(0, 140),
+          descFR: desc.slice(0, 140)
+        };
+        state.customStations.unshift(newSt);
+        saveState();
+        populateRegions();
+        renderCategories();
+        closeModal('modal-add');
+        selectStation(newSt.id, true);
+        showToast(t().customAdded);
+      };
+
+      window.quickRbSearch = function (term) {
+        document.getElementById('rb-query').value = term;
+        window.searchRadioBrowser();
+      };
+
+      window.searchRadioBrowser = async function () {
+        const lang = t();
+        const q = (document.getElementById('rb-query').value || '').trim();
+        const statusEl = document.getElementById('rb-status');
+        const resultsEl = document.getElementById('rb-results');
+        if (!q) return;
+
+        statusEl.textContent = lang.rbSearching;
+        resultsEl.innerHTML = '';
+
+        const isCC = /creative|cc|gema/i.test(q);
+        const path = isCC
+          ? `/json/stations/search?tag=${encodeURIComponent(q)}&limit=25&hidebroken=true&order=clickcount&reverse=true`
+          : `/json/stations/search?countrycode=DE&name=${encodeURIComponent(q)}&limit=25&hidebroken=true&order=clickcount&reverse=true`;
+
+        const hosts = ['https://de1.api.radio-browser.info', 'https://all.api.radio-browser.info'];
+        let data = null;
+        for (const host of hosts) {
+          try {
+            const res = await fetch(host + path, { cache: 'no-store' });
+            if (res.ok) {
+              data = await res.json();
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (!Array.isArray(data)) {
+          statusEl.textContent = lang.rbError;
+          return;
+        }
+
+        const httpsItems = data
+          .filter(item => item && sanitizeHttpsUrl(item.url_resolved || item.url))
+          .slice(0, 20);
+
+        if (!httpsItems.length) {
+          statusEl.textContent = lang.rbNone;
+          return;
+        }
+
+        statusEl.textContent = `${httpsItems.length} HTTPS`;
+        const existingUrls = new Set(getAllStations().map(s => s.url));
+
+        resultsEl.innerHTML = httpsItems.map((item, idx) => {
+          const streamUrl = sanitizeHttpsUrl(item.url_resolved || item.url);
+          const already = existingUrls.has(streamUrl);
+          const tags = [item.countrycode, item.codec, item.bitrate ? `${item.bitrate}k` : '', item.tags].filter(Boolean).join(' • ');
+          return `
+            <div class="rb-item">
+              <div class="rb-item-meta">
+                <div class="rb-item-name">${escapeHtml(item.name || 'Radio')}</div>
+                <div class="rb-item-tags">${escapeHtml(tags)}</div>
+              </div>
+              <button type="button" class="icon-btn ${already ? '' : 'primary'}" data-rb-add="${idx}" ${already ? 'disabled' : ''}>
+                ${escapeHtml(already ? lang.rbAddedBtn : lang.rbAddBtn)}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        resultsEl._items = httpsItems;
+      };
+
+      // ==================== UI TOGGLES & LANGUAGE ====================
+      function computeTimeTheme() {
+        const now = new Date();
+        const hourFrac = now.getHours() + now.getMinutes() / 60;
+        const clockStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        if (state.themeMode === 'light') return { isDark: false, clockStr };
+        if (state.themeMode === 'dark') return { isDark: true, clockStr };
+        // Auto time-based Light/Dark mode (matches Autobahn Racer: dark 18:30-05:59, light 06:00-18:29)
+        const isDark = hourFrac >= 18.5 || hourFrac < 6;
+        return { isDark, clockStr };
+      }
+
+      window.toggleTheme = function () {
+        const order = ['auto', 'light', 'dark'];
+        const idx = order.indexOf(state.themeMode);
+        state.themeMode = order[(idx + 1) % order.length];
+        applyTheme();
+        saveState();
+      };
+
+      function applyTheme() {
+        const lang = t();
+        const { isDark, clockStr } = computeTimeTheme();
+        document.body.classList.toggle('dark', isDark);
+
+        const btn = document.getElementById('btn-theme');
+        const icoAuto = document.getElementById('ico-theme-auto');
+        const icoSun = document.getElementById('ico-theme-sun');
+        const icoMoon = document.getElementById('ico-theme-moon');
+        const lbl = document.getElementById('lbl-theme');
+
+        if (icoAuto) icoAuto.classList.toggle('hidden', state.themeMode !== 'auto');
+        if (icoSun) icoSun.classList.toggle('hidden', state.themeMode !== 'light');
+        if (icoMoon) icoMoon.classList.toggle('hidden', state.themeMode !== 'dark');
+        if (btn) {
+          btn.classList.toggle('active', state.themeMode === 'auto');
+          const modeName = state.themeMode === 'auto'
+            ? `${lang.themeAuto} (${clockStr} · ${isDark ? lang.themeDark : lang.themeLight})`
+            : (state.themeMode === 'light' ? lang.themeLight : lang.themeDark);
+          btn.title = `${modeName} — ${lang.themeAuto} / ${lang.themeLight} / ${lang.themeDark}`;
+        }
+        if (lbl) {
+          lbl.textContent = state.themeMode === 'auto'
+            ? lang.themeAuto
+            : (state.themeMode === 'light' ? lang.themeLight : lang.themeDark);
+        }
+      }
+
+      window.toggleCompactMode = function () {
+        state.compact = !state.compact;
+        applyCompactMode();
+      };
+
+      function applyCompactMode() {
+        document.body.classList.toggle('compact-mode', state.compact);
+        const btn = document.getElementById('btn-compact');
+        btn.classList.toggle('active', state.compact);
+        document.getElementById('lbl-compact').textContent = state.compact ? t().compactExit : t().compact;
+        syncDockVisibility();
+      }
+
+      window.toggleLang = function () {
+        state.lang = state.lang === 'de' ? 'fr' : 'de';
+        applyLanguage();
+        saveState();
+      };
+
+      function applyLanguage() {
+        const lang = t();
+        document.documentElement.lang = state.lang;
+        document.getElementById('btn-lang').textContent = state.lang.toUpperCase();
+        document.getElementById('app-title').textContent = lang.title;
+        document.getElementById('app-subtitle').textContent = lang.subtitle;
+        document.getElementById('lbl-discover').textContent = lang.discover;
+        document.getElementById('lbl-add').textContent = lang.add;
+        document.getElementById('lbl-compact').textContent = state.compact ? lang.compactExit : lang.compact;
+        document.getElementById('lbl-legal').textContent = lang.legal;
+        document.getElementById('lbl-official-site').textContent = lang.officialSite;
+        document.getElementById('search-input').placeholder = lang.searchPlaceholder;
+        document.getElementById('btn-retry-stream').textContent = lang.retry;
+        document.getElementById('legal-strip-title').textContent = lang.legalStripTitle;
+        document.getElementById('legal-strip-text').textContent = lang.legalStripText;
+        document.getElementById('btn-legal-more').textContent = lang.details;
+        document.getElementById('sleep-select').options[0].text = lang.sleepOff;
+        document.getElementById('modal-add-title').textContent = lang.modalAddTitle;
+        document.getElementById('modal-discover-title').textContent = lang.modalDiscoverTitle;
+        document.getElementById('modal-legal-title').textContent = lang.modalLegalTitle;
+        document.getElementById('lbl-cs-name').textContent = lang.lblCsName;
+        document.getElementById('lbl-cs-url').textContent = lang.lblCsUrl;
+        document.getElementById('lbl-cs-cat').textContent = lang.lblCsCat;
+        document.getElementById('lbl-cs-region').textContent = lang.lblCsRegion;
+        document.getElementById('lbl-cs-home').textContent = lang.lblCsHome;
+        document.getElementById('lbl-cs-desc').textContent = lang.lblCsDesc;
+        document.getElementById('discover-help').textContent = lang.discoverHelp;
+        document.getElementById('legal-modal-body').innerHTML = lang.legalBodyHtml;
+        document.getElementById('btn-cs-cancel').textContent = lang.btnCancel;
+        document.getElementById('btn-cs-save').textContent = lang.btnSave;
+        document.getElementById('btn-rb-search').textContent = lang.btnSearch;
+        document.getElementById('btn-legal-ok').textContent = lang.btnOk;
+        const lblShowMap = document.getElementById('lbl-show-map');
+        if (lblShowMap) lblShowMap.textContent = lang.showMap;
+        const lblMapTitle = document.getElementById('lbl-map-title');
+        if (lblMapTitle) lblMapTitle.textContent = lang.mapTitle;
+        const lblMapHint = document.getElementById('lbl-map-hint');
+        if (lblMapHint) lblMapHint.textContent = lang.mapHint;
+        applyTheme();
+        populateRegions();
+        renderCategories();
+        updateStageMeta();
+        updatePlaybackUI();
+        renderStations();
+      }
+
+      // ==================== AUDIO & DELEGATED EVENTS ====================
+      audio.addEventListener('playing', () => {
+        playbackStatus = 'playing';
+        startElapsedTimer(false);
+        updatePlaybackUI();
+        updateStageMeta();
+        renderStations();
+      });
+
+      audio.addEventListener('waiting', () => {
+        if (playbackStatus !== 'paused' && playbackStatus !== 'ready') {
+          playbackStatus = 'loading';
+          updatePlaybackUI();
+        }
+      });
+
+      audio.addEventListener('error', () => {
+        if (!audio.getAttribute('src')) return;
+        stopElapsedTimer();
+        playbackStatus = 'error';
+        updatePlaybackUI();
+      });
+
+      document.getElementById('cat-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.category = btn.dataset.cat;
+        renderCategories();
+        renderStations();
+      });
+
+      document.getElementById('station-grid').addEventListener('click', (e) => {
+        const favBtn = e.target.closest('[data-fav-id]');
+        if (favBtn) { window.toggleFavorite(favBtn.dataset.favId, e); return; }
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) { window.deleteCustomStation(delBtn.dataset.delId, e); return; }
+        const card = e.target.closest('[data-station-id]');
+        if (card) {
+          const id = card.dataset.stationId;
+          if (id === state.currentId && playbackStatus === 'playing') {
+            window.togglePlay();
+          } else {
+            selectStation(id, true);
+          }
+        }
+      });
+
+      document.getElementById('station-grid').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest('[data-station-id]');
+          if (card && e.target === card) {
+            e.preventDefault();
+            selectStation(card.dataset.stationId, true);
+          }
+        }
+      });
+
+      document.getElementById('rb-results').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rb-add]');
+        if (!btn) return;
+        const items = document.getElementById('rb-results')._items || [];
+        const item = items[parseInt(btn.dataset.rbAdd, 10)];
+        if (!item) return;
+        const safeUrl = sanitizeHttpsUrl(item.url_resolved || item.url);
+        if (!safeUrl) return;
+
+        const newSt = {
+          id: 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name: String(item.name || 'Radio').trim().slice(0, 60),
+          short: makeShortCode(item.name || 'FM'),
+          network: item.countrycode === 'DE' ? 'Radio-Browser (DE)' : 'Radio-Browser',
+          region: String(item.state || item.country || 'Frei').slice(0, 40),
+          category: 'custom',
+          speech: /news|talk|info|nachrichten/i.test(String(item.tags || '')),
+          isCustom: true,
+          color: 'linear-gradient(135deg,#0f766e,#0284c7)',
+          url: safeUrl,
+          homepage: sanitizeHttpsUrl(item.homepage) || '',
+          format: `${String(item.codec || 'HTTPS').toUpperCase()}${item.bitrate ? ' ' + item.bitrate + 'k' : ''}`.slice(0, 16),
+          descDE: String(item.tags || 'Freies Radio-Browser-Verzeichnis').slice(0, 140),
+          descFR: String(item.tags || 'Annuaire libre Radio-Browser').slice(0, 140)
+        };
+        state.customStations.unshift(newSt);
+        saveState();
+        populateRegions();
+        renderCategories();
+        btn.disabled = true;
+        btn.classList.remove('primary');
+        btn.textContent = t().rbAddedBtn;
+        selectStation(newSt.id, true);
+        showToast(t().customAdded);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === ' ') { e.preventDefault(); window.togglePlay(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); window.playRelative(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); window.playRelative(-1); }
+        else if (e.key === 'm' || e.key === 'M') { window.toggleMute(); }
+        else if (e.key === '/') { e.preventDefault(); document.getElementById('search-input').focus(); }
+        else if (e.key === 'Escape') {
+          ['modal-add', 'modal-discover', 'modal-legal'].forEach(id => closeModal(id));
+          if (regionMapOpen) window.toggleRegionMap(false);
+        }
+      });
+
+      // ==================== INTERACTIVE GERMANY MAP EVENTS ====================
+      const regionMapListEl = document.getElementById('region-map-list');
+      const germanyMapStageEl = document.getElementById('germany-map-stage');
+      const mapPinsEl = document.getElementById('map-pins');
+
+      if (regionMapListEl) {
+        // Dynamically move Germany map dot as user scrolls through regions
+        regionMapListEl.addEventListener('scroll', () => {
+          if (Date.now() < ignoreMapScrollUntil) return;
+          if (mapScrollRaf) return;
+          mapScrollRaf = requestAnimationFrame(() => {
+            mapScrollRaf = null;
+            const rows = Array.from(regionMapListEl.querySelectorAll('.region-map-item'));
+            if (!rows.length) return;
+            const maxScroll = Math.max(1, regionMapListEl.scrollHeight - regionMapListEl.clientHeight);
+            const ratio = Math.min(1, Math.max(0, regionMapListEl.scrollTop / maxScroll));
+            const idx = Math.min(rows.length - 1, Math.round(ratio * (rows.length - 1)));
+            const targetRegion = rows[idx] && rows[idx].dataset.region;
+            if (targetRegion && targetRegion !== focusedMapRegion) {
+              moveMapBeacon(targetRegion);
+            }
+          });
+        }, { passive: true });
+
+        regionMapListEl.addEventListener('mouseover', (e) => {
+          const btn = e.target.closest('.region-map-item');
+          if (btn && btn.dataset.region) moveMapBeacon(btn.dataset.region);
+        });
+
+        regionMapListEl.addEventListener('focusin', (e) => {
+          const btn = e.target.closest('.region-map-item');
+          if (btn && btn.dataset.region) moveMapBeacon(btn.dataset.region);
+        });
+
+        regionMapListEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.region-map-item');
+          if (btn && btn.dataset.region) selectRegionFromMap(btn.dataset.region);
+        });
+      }
+
+      if (mapPinsEl) {
+        mapPinsEl.addEventListener('mouseover', (e) => {
+          const pin = e.target.closest('.map-pin');
+          if (pin && pin.dataset.region) moveMapBeacon(pin.dataset.region);
+        });
+        mapPinsEl.addEventListener('click', (e) => {
+          const pin = e.target.closest('.map-pin');
+          if (pin && pin.dataset.region) selectRegionFromMap(pin.dataset.region);
+        });
+      }
+
+      if (germanyMapStageEl) {
+        // Mouse wheel directly over the Germany map smoothly cycles regions & glides dot
+        germanyMapStageEl.addEventListener('wheel', (e) => {
+          const items = getRegionListData();
+          if (items.length < 2) return;
+          e.preventDefault();
+          const curIdx = Math.max(0, items.findIndex(it => it.value === focusedMapRegion));
+          const delta = e.deltaY > 0 ? 1 : -1;
+          const nextIdx = Math.min(items.length - 1, Math.max(0, curIdx + delta));
+          const nextRegion = items[nextIdx].value;
+          moveMapBeacon(nextRegion);
+          const rows = regionMapListEl ? regionMapListEl.querySelectorAll('.region-map-item') : [];
+          if (rows[nextIdx]) {
+            ignoreMapScrollUntil = Date.now() + 350;
+            rows[nextIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        }, { passive: false });
+      }
+
+      // ==================== PORTFOLIO SHELL PIP BRIDGE ====================
+      window.addEventListener('message', (e) => {
+        if (window.parent === window || e.source !== window.parent) return;
+        if (window.location.origin && window.location.origin !== 'null' && e.origin !== window.location.origin) return;
+        if (!e.data || e.data.type !== 'osirisRadioCmd') return;
+        const cmd = e.data.cmd;
+        if (cmd === 'togglePlay') {
+          window.togglePlay();
+        } else if (cmd === 'prev') {
+          window.playRelative(-1);
+        } else if (cmd === 'next') {
+          window.playRelative(1);
+        } else if (cmd === 'mute') {
+          window.toggleMute();
+        } else if (cmd === 'stop') {
+          activePlayReqId++;
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          stopElapsedTimer();
+          elapsedSec = 0;
+          updateTimerText();
+          playbackStatus = 'paused';
+          updatePlaybackUI();
+          updateStageMeta();
+        } else if (cmd === 'requestState') {
+          broadcastRadioState();
+        }
+      });
+
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.setActionHandler('play', () => window.togglePlay());
+          navigator.mediaSession.setActionHandler('pause', () => window.togglePlay());
+          navigator.mediaSession.setActionHandler('previoustrack', () => window.playRelative(-1));
+          navigator.mediaSession.setActionHandler('nexttrack', () => window.playRelative(1));
+        } catch (_) {}
+      }
+
+      // ==================== INIT ====================
+      loadState();
+      audio.volume = state.volume;
+      document.getElementById('vol-slider').value = state.volume;
+      applyTheme();
+      applyCompactMode();
+      applyLanguage();
+      updateVolumeIcon();
+      syncDockVisibility();
+      broadcastRadioState();
+      setInterval(() => {
+        if (state.themeMode === 'auto') applyTheme();
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>

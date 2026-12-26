@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self';">
+  <title>Tableau des appréciations · International Grading Chart</title>
+  <style>
+    :root {
+      --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --transition: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg-base: #0a0d14;
+      --bg-grid: rgba(56, 189, 248, 0.04);
+      --panel-bg: rgba(15, 22, 34, 0.9);
+      --panel-solid: #0f1622;
+      --panel-border: rgba(56, 189, 248, 0.22);
+      --text-primary: #eaf4ff;
+      --text-secondary: #9fb3c8;
+      --text-muted: #6c829b;
+      --accent-cyan: #22d3ee;
+      --accent-magenta: #f472b6;
+      --knob-surface: radial-gradient(circle at 32% 28%, #253042 0%, #101622 65%, #070a10 100%);
+      --knob-ring: #1d293b;
+      --knob-shadow: 0 18px 40px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      --input-bg: rgba(7, 10, 16, 0.88);
+      --scanline-opacity: 0.03;
+      --glow-color: rgba(34, 211, 238, 0.25);
+      --table-row-alt: rgba(255, 255, 255, 0.025);
+      --chip-bg: rgba(255, 255, 255, 0.05);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #f1f5f9;
+      --bg-grid: rgba(15, 76, 129, 0.045);
+      --panel-bg: rgba(255, 255, 255, 0.94);
+      --panel-solid: #ffffff;
+      --panel-border: rgba(15, 23, 42, 0.14);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --accent-magenta: #db2777;
+      --knob-surface: radial-gradient(circle at 30% 25%, #ffffff 0%, #e2e8f0 68%, #cbd5e1 100%);
+      --knob-ring: #dce4ee;
+      --knob-shadow: 0 14px 28px rgba(15, 23, 42, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+      --input-bg: #f8fafc;
+      --scanline-opacity: 0;
+      --glow-color: rgba(2, 132, 199, 0.18);
+      --table-row-alt: rgba(15, 23, 42, 0.03);
+      --chip-bg: rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.45) 3px);
+      opacity: var(--scanline-opacity);
+      z-index: 40;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    .hidden { display: none !important; }
+    .font-mono-hud { font-family: var(--font-mono); }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .app-header {
+      padding: 16px 14px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    body.is-embedded .app-header {
+      padding: 12px 16px 6px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--panel-border);
+      background: var(--input-bg);
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .app-subtitle {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      margin-top: 4px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .main-grid {
+      flex: 1;
+      padding: 10px 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .container { padding: 0 22px; }
+      .app-header { padding: 16px 22px 10px; }
+      .main-grid { padding: 10px 22px 18px; grid-template-columns: 5fr 7fr; gap: 18px; }
+      .app-title { font-size: 1.38rem; }
+    }
+
+    .cyber-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      position: relative;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .hud-corners::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      width: 14px;
+      height: 14px;
+      border-top: 2px solid var(--accent-cyan);
+      border-right: 2px solid var(--accent-cyan);
+      border-top-right-radius: var(--radius-lg);
+      pointer-events: none;
+    }
+
+    .tuner-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cards-col { display: flex; flex-direction: column; gap: 12px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row-center { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .section-tag {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+    }
+
+    .title-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 1px solid var(--panel-border);
+      background: var(--input-bg);
+      color: var(--accent-cyan);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .title-theme-btn:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--glow-color);
+      transform: scale(1.06);
+    }
+
+    .knob-stage {
+      position: relative;
+      width: 236px;
+      height: 236px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      margin: 0 auto;
+    }
+
+    .knob-svg-arc {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .knob-dial {
+      position: relative;
+      width: 154px;
+      height: 154px;
+      border-radius: 50%;
+      background: var(--knob-surface);
+      box-shadow: var(--knob-shadow);
+      border: 2px solid var(--knob-ring);
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .knob-dial:active { cursor: grabbing; }
+    .knob-dial:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 6px; }
+
+    .knob-rotator {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .knob-indicator {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--tier-color, var(--accent-cyan));
+      box-shadow: 0 0 12px var(--tier-color, var(--accent-cyan));
+    }
+
+    .knob-center-readout { position: relative; z-index: 2; text-align: center; pointer-events: none; }
+    .knob-value { font-size: 2rem; font-weight: 700; font-family: var(--font-mono); letter-spacing: -0.03em; line-height: 1.08; }
+    .knob-max { font-size: 0.68rem; font-family: var(--font-mono); color: var(--text-muted); margin-top: 2px; }
+    .knob-pct { font-size: 0.72rem; font-family: var(--font-mono); font-weight: 700; color: var(--tier-color, var(--accent-cyan)); margin-top: 3px; }
+
+    .control-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--panel-border);
+      background: var(--input-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cyber-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .cyber-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .switch-track {
+      display: inline-block;
+      width: 42px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--input-bg);
+      border: 1px solid var(--panel-border);
+      position: relative;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: all var(--transition);
+    }
+    .cyber-switch input:checked + .switch-track {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--glow-color);
+    }
+    .cyber-switch input:checked + .switch-track .switch-thumb {
+      transform: translateX(20px);
+      background: var(--accent-cyan);
+    }
+
+    .step-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .step-pill.active {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--glow-color);
+    }
+    .step-pill:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .conv-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .conv-pill {
+      text-align: center;
+      padding: 6px 6px;
+      font-size: 0.72rem;
+    }
+    .conv-hint {
+      font-size: 0.7rem;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .range-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .range-custom-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .range-custom-input {
+      width: 64px;
+      height: 28px;
+      text-align: center;
+      font-size: 0.82rem;
+      padding: 0 6px;
+    }
+
+    .grade-input {
+      background: var(--input-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .grade-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px var(--glow-color);
+    }
+    .grade-num-field { width: 104px; height: 40px; text-align: center; font-size: 1.15rem; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    html[data-theme="dark"] .btn-primary {
+      color: #041019;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 16px var(--glow-color);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 14px;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-outline:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+    .btn-square { width: 40px; height: 40px; padding: 0; font-size: 1.15rem; font-family: var(--font-mono); }
+    .btn-close { width: 34px; height: 34px; padding: 0; }
+
+    .equiv-strip {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+    .equiv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--panel-border);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+    .equiv-pill strong {
+      color: var(--text-primary);
+    }
+
+    .lang-card {
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-left: 4px solid var(--tier-color, var(--accent-cyan));
+    }
+    .lang-pill {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--panel-border);
+    }
+    .lang-meta {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .lang-label { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; }
+    .lang-remark { font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
+
+    .hint-bar {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent-cyan);
+      text-decoration: underline;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .app-footer {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-top: 1px solid var(--panel-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    body.is-embedded .app-footer {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .app-footer { padding: 12px 22px; }
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 12, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 940px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel-solid);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body { padding: 14px 18px; overflow: auto; }
+    .modal-select { padding: 7px 10px; font-size: 0.82rem; cursor: pointer; }
+
+    .ref-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .ref-table th, .ref-table td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--panel-border);
+      font-size: 0.84rem;
+      vertical-align: top;
+    }
+    .ref-table tbody tr { cursor: pointer; }
+    .ref-table tbody tr:nth-child(even) { background: var(--table-row-alt); }
+    .ref-table tbody tr:hover { background: rgba(34, 211, 238, 0.08); }
+    .ref-table tbody tr.current-tier-row {
+      outline: 1.5px solid var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.1);
+    }
+    .modal-footnote {
+      margin-top: 12px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    #printSheet { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      body { background: #ffffff !important; color: #111827 !important; }
+      body::before, header, main, footer, #previewModal { display: none !important; }
+      #printSheet {
+        display: block !important;
+        width: 100%;
+        color: #111827;
+        font-family: var(--font-sans);
+      }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+      .print-table th, .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 9px 10px;
+        text-align: left;
+        font-size: 10pt;
+        vertical-align: top;
+      }
+      .print-table th {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-badge {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 6px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="container app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+          <path d="M4.9 19.1A9.8 9.8 0 0 1 4.9 4.9"/>
+          <path d="M19.1 4.9a9.8 9.8 0 0 1 0 14.2"/>
+          <path d="M12 3v2"/>
+        </svg>
+      </div>
+
+      <div>
+        <div class="title-row">
+          <h1 id="appTitleText" class="app-title">Tableau des appréciations<span style="color: var(--accent-magenta);">.</span></h1>
+          <button id="themeToggleBtn" class="title-theme-btn" type="button" aria-label="Toggle theme" title="Light / Dark Theme">
+            <svg id="iconMoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg id="iconSun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+        </div>
+        <p id="headerSubtitle" class="app-subtitle">TRILINGUAL GRADE TUNER · DE / EN / FR · 0.00–20.00</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="openPreviewBtn" type="button" class="btn-outline">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="9" y1="21" x2="9" y2="9"/>
+        </svg>
+        <span id="openPreviewText">Tableau complet</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="cyber-panel hud-corners tuner-panel">
+      <div class="row-between">
+        <span id="tunerTag" class="section-tag" style="color: var(--accent-cyan);">// RÉGLAGE DE LA NOTE</span>
+        <span id="tierStatusBadge" class="status-badge">BAND: --</span>
+      </div>
+
+      <div class="knob-stage" id="knobStage">
+        <svg class="knob-svg-arc" viewBox="0 0 268 268" aria-hidden="true">
+          <path d="M 52 216 A 116 116 0 1 1 216 216" fill="none" stroke="var(--panel-border)" stroke-width="10" stroke-linecap="round" />
+          <path id="knobProgressArc" d="M 52 216 A 116 116 0 1 1 216 216" fill="none" stroke="var(--accent-cyan)" stroke-width="10" stroke-linecap="round" stroke-dasharray="546.6" stroke-dashoffset="273.3" />
+          <text id="arcLabelMin" x="42" y="238" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">0</text>
+          <text id="arcLabelMid" x="134" y="12" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">10</text>
+          <text id="arcLabelMax" x="226" y="238" fill="var(--text-muted)" font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">20</text>
+          <g id="knobTicks"></g>
+        </svg>
+
+        <div id="knobDial" class="knob-dial" role="slider" tabindex="0" aria-label="Grade tuner knob" aria-valuemin="0" aria-valuemax="20" aria-valuenow="14">
+          <div id="knobRotator" class="knob-rotator">
+            <div class="knob-indicator"></div>
+          </div>
+          <div class="knob-center-readout">
+            <div id="knobValueDisplay" class="knob-value">14.00</div>
+            <div id="knobMaxDisplay" class="knob-max">/ 20.00</div>
+            <div id="knobPctDisplay" class="knob-pct">70.0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-center">
+        <button id="stepDownBtn" type="button" class="btn-outline btn-square" aria-label="Decrease grade">−</button>
+        <input id="gradeInput" type="number" min="0" max="20" step="1" value="14" class="grade-input grade-num-field" aria-label="Numeric grade" />
+        <button id="stepUpBtn" type="button" class="btn-outline btn-square" aria-label="Increase grade">+</button>
+      </div>
+
+      <div class="control-box">
+        <div class="row-between">
+          <span id="conventionTag" class="font-mono-hud" style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.06em;">// CONVENTION INTERNATIONALE</span>
+          <span id="passCutoffTag" class="font-mono-hud" style="font-size:0.7rem;color:var(--accent-cyan);font-weight:700;">PASS >= 50%</span>
+        </div>
+        <div class="conv-btn-row">
+          <button type="button" class="step-pill conv-pill active" data-conv="fr_intl">FR / ECTS</button>
+          <button type="button" class="step-pill conv-pill" data-conv="de_kmk">DE KMK</button>
+          <button type="button" class="step-pill conv-pill" data-conv="us_af">US A–F</button>
+        </div>
+        <p id="convDescText" class="conv-hint"></p>
+      </div>
+
+      <div class="control-box">
+        <div class="row-between">
+          <span id="rangeDefinerTag" class="font-mono-hud" style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.06em;">// BARÈME (10–100)</span>
+          <span id="activeRangeTag" class="font-mono-hud" style="font-size:0.72rem;color:var(--accent-cyan);font-weight:700;">/ 20</span>
+        </div>
+        <div class="range-controls">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="step-pill range-preset" data-range="10">/10</button>
+            <button type="button" class="step-pill range-preset active" data-range="20">/20</button>
+            <button type="button" class="step-pill range-preset" data-range="40">/40</button>
+          </div>
+          <label class="range-custom-wrap" for="customRangeInput">
+            <span id="customLabel">Custom /</span>
+            <input id="customRangeInput" type="number" min="10" max="100" step="1" value="20" class="grade-input range-custom-input" aria-label="Custom maximum scale from 10 to 100" />
+          </label>
+        </div>
+      </div>
+
+      <div class="control-box">
+        <label class="cyber-switch">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <svg width="15" height="15" style="color: var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+            </svg>
+            <span id="fineIncLabel">Incréments fins</span>
+          </span>
+          <span style="display:inline-flex;align-items:center;">
+            <input id="fineIncCheckbox" type="checkbox" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <div class="row-between">
+          <span id="stepTag" class="font-mono-hud" style="font-size:0.7rem;color:var(--text-muted);">PAS :</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="step-pill active" data-step="0.25" disabled>0.25</button>
+            <button type="button" class="step-pill" data-step="0.50" disabled>0.50</button>
+            <button type="button" class="step-pill" data-step="0.75" disabled>0.75</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards-col">
+      <div class="row-between" style="padding: 0 4px;">
+        <span id="outputTag" class="section-tag" style="color: var(--text-secondary);">// SORTIE TRILINGUE & ÉQUIVALENCES</span>
+        <span id="rangeLabel" class="font-mono-hud" style="font-size:0.72rem;color:var(--text-muted);">TRANCHE : 14.00 – 15.99</span>
+      </div>
+
+      <div id="equivStrip" class="cyber-panel equiv-strip"></div>
+
+      <article class="cyber-panel lang-card">
+        <div class="row-between">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="lang-pill" style="color: var(--accent-cyan);">DE</span>
+            <span class="lang-meta">Deutsch · KMK-Bewertung</span>
+          </div>
+          <span class="font-mono-hud js-grade-badge" style="font-size:0.86rem;font-weight:700;">14.00 / 20</span>
+        </div>
+        <h2 id="labelDE" class="lang-label">Gut</h2>
+        <p id="remarkDE" class="lang-remark"></p>
+      </article>
+
+      <article class="cyber-panel lang-card">
+        <div class="row-between">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="lang-pill" style="color: var(--accent-magenta);">EN</span>
+            <span class="lang-meta">English · Evaluation</span>
+          </div>
+          <span class="font-mono-hud js-grade-badge" style="font-size:0.86rem;font-weight:700;">14.00 / 20</span>
+        </div>
+        <h2 id="labelEN" class="lang-label">Good</h2>
+        <p id="remarkEN" class="lang-remark"></p>
+      </article>
+
+      <article class="cyber-panel lang-card">
+        <div class="row-between">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="lang-pill" style="color: var(--accent-cyan);">FR</span>
+            <span class="lang-meta">Français · Appréciation</span>
+          </div>
+          <span class="font-mono-hud js-grade-badge" style="font-size:0.86rem;font-weight:700;">14.00 / 20</span>
+        </div>
+        <h2 id="labelFR" class="lang-label">Bien</h2>
+        <p id="remarkFR" class="lang-remark"></p>
+      </article>
+
+      <div class="cyber-panel hint-bar">
+        <span id="hintNavText">Glissez le cadran, molette ou touches ← / →.</span>
+        <button id="inlinePreviewLink" type="button" class="link-btn">Voir tout le barème →</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container app-footer">
+    <span id="footerLabel">OSIRIS Portfolio · International Grading Reference · 0–20</span>
+    <span class="offline-badge">
+      <span class="offline-dot" aria-hidden="true"></span>
+      OFFLINE READY • ZERO CDN
+    </span>
+  </footer>
+
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="cyber-panel modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle" style="font-size:1.08rem;font-weight:700;">Tableau complet des appréciations</h3>
+          <p id="modalSubtitle" class="font-mono-hud" style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;"></p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <select id="modalLangSelect" class="grade-input modal-select" aria-label="Export and print language">
+            <option value="de">Deutsch (DE)</option>
+            <option value="en">English (EN)</option>
+            <option value="fr">Français (FR)</option>
+            <option value="all">Trilingual (DE/EN/FR)</option>
+          </select>
+          <button id="modalPrintBtn" type="button" class="btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span>Exporter PDF / Imprimer</span>
+          </button>
+          <button id="closePreviewBtn" type="button" class="btn-outline btn-close" aria-label="Close modal">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <table class="ref-table">
+          <thead id="previewTableHead"></thead>
+          <tbody id="previewTableBody"></tbody>
+        </table>
+        <p id="modalFootnote" class="modal-footnote"></p>
+      </div>
+    </div>
+  </div>
+
+  <section id="printSheet" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f172a;padding-bottom:10px;">
+      <div>
+        <h1 id="printMainTitle" style="font-size:19pt;font-weight:700;">OSIRIS Portfolio · Appreciations Chart</h1>
+        <p id="printSubtitle" style="margin-top:4px;font-size:10pt;color:#475569;"></p>
+      </div>
+      <div id="printMetaDate" style="font-size:9pt;color:#64748b;font-family:monospace;"></div>
+    </div>
+    <table class="print-table">
+      <thead id="printTableHead"></thead>
+      <tbody id="printTableBody"></tbody>
+    </table>
+    <p id="printFootnote" style="margin-top:12px;font-size:8.5pt;color:#475569;"></p>
+    <p id="printFooter" style="margin-top:10px;font-size:8.5pt;color:#64748b;text-align:center;"></p>
+  </section>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'appreciations_chart_state_v2';
+      const ARC_LENGTH = 546.6;
+      const MIN_ANGLE = -135;
+      const MAX_ANGLE = 135;
+
+      function escapeHtml(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      const CONVENTION_PROFILES = {
+        fr_intl: {
+          id: 'fr_intl',
+          shortLabel: 'FR / ECTS',
+          passPct: 50,
+          desc: {
+            fr: 'Échelle standard francophone (/20) et européenne (ECTS) · Seuil de réussite à 50 % (10/20).',
+            de: 'Französischer (/20) & europäischer Standard (ECTS) · Bestehensgrenze bei 50 % (10/20).',
+            en: 'Standard Francophone (/20) & European (ECTS) scale · Pass threshold at 50% (10/20).'
+          },
+          footnote: {
+            fr: 'Conventions affichées : France / espace francophone (/20), Allemagne (KMK Noten 1–6 / Oberstufe 0–15 Pkt.), ECTS (A–F), Royaume-Uni (Honours) et États-Unis (A–F). Les seuils KMK et américains varient selon les systèmes ; sélectionnez DE KMK ou US A–F pour appliquer leurs coupures exactes.',
+            de: 'Dargestellte Äquivalente: Frankreich (/20), Deutschland (KMK-Noten 1–6 / 0–15 Pkt.), ECTS (A–F), UK Honours und US-Skala (A–F). Für exakte deutsche KMK- oder US-Schwellenwerte oben das jeweilige Profil wählen.',
+            en: 'Equivalences cover France (/20), Germany (KMK grades 1–6 / 0–15 pts), ECTS (A–F), UK Honours, and US Letter (A–F). Select DE KMK or US A–F to apply those systems’ native percentage cutoffs.'
+          },
+          tiers: [
+            {
+              minPct: 0, maxPct: 0.4, color: '#ef4444', band: 'FAIL',
+              equiv: { fr: '< 8/20', de: '6–5 (0–3 Pkt.)', ects: 'F', us: 'F', uk: 'Fail' },
+              de: { label: 'Ungenügend (Note 6)', remark: 'Leistung entspricht nicht den Anforderungen; selbst Grundkenntnisse sind so lückenhaft, dass Mängel in absehbarer Zeit nicht behebbar sind.' },
+              en: { label: 'Unsatisfactory · Fail', remark: 'Performance falls well below minimum standards; fundamental knowledge gaps remain unresolved.' },
+              fr: { label: 'Très insuffisant', remark: 'Travail nettement insuffisant. Les bases fondamentales ne sont pas encore acquises.' }
+            },
+            {
+              minPct: 0.4, maxPct: 0.5, color: '#f97316', band: 'LOW',
+              equiv: { fr: '8–9.9/20', de: '5 / 4- (4–5 Pkt.)', ects: 'FX', us: 'F', uk: '3rd (Pass)' },
+              de: { label: 'Mangelhaft (Note 5)', remark: 'Leistung entspricht nicht den Anforderungen, lässt jedoch erkennen, dass Grundkenntnisse vorhanden und Mängel behebbar sind.' },
+              en: { label: 'Insufficient · Marginal Fail', remark: 'Below the 50% passing threshold; core foundations need targeted remediation.' },
+              fr: { label: 'Insuffisant', remark: 'Résultat en deçà du seuil de réussite (50 %). Des lacunes importantes persistent.' }
+            },
+            {
+              minPct: 0.5, maxPct: 0.6, color: '#eab308', band: 'PASS',
+              equiv: { fr: '10–11.9/20', de: '4+ / 3- (6–7 Pkt.)', ects: 'E / D', us: 'F', uk: '2:2' },
+              de: { label: 'Ausreichend (Note 4)', remark: 'Leistung weist zwar Mängel auf, entspricht im Ganzen aber noch den Mindestanforderungen.' },
+              en: { label: 'Pass · Sufficient', remark: 'Minimum passing standard achieved despite noticeable weaknesses.' },
+              fr: { label: 'Passable', remark: 'Seuil de réussite atteint (Mention Passable). Les acquis essentiels restent à consolider.' }
+            },
+            {
+              minPct: 0.6, maxPct: 0.7, color: '#84cc16', band: 'STEADY',
+              equiv: { fr: '12–13.9/20', de: '3 (8–9 Pkt.)', ects: 'C', us: 'D / D+', uk: '2:1' },
+              de: { label: 'Befriedigend (Note 3)', remark: 'Leistung entspricht im Allgemeinen den Anforderungen; solide und nachvollziehbare Grundlage.' },
+              en: { label: 'Satisfactory · Fairly Good', remark: 'Steady, competent work meeting general expectations with minor areas to refine.' },
+              fr: { label: 'Assez bien', remark: 'Travail sérieux et satisfaisant (Mention Assez bien). Les notions attendues sont acquises.' }
+            },
+            {
+              minPct: 0.7, maxPct: 0.8, color: '#22c55e', band: 'STRONG',
+              equiv: { fr: '14–15.9/20', de: '2- / 2 (10–11 Pkt.)', ects: 'B', us: 'C / C+', uk: '1st' },
+              de: { label: 'Gut (Note 2)', remark: 'Leistung entspricht voll den Anforderungen; sichere Beherrschung des Stoffes und der Methoden.' },
+              en: { label: 'Good', remark: 'Strong performance fully meeting academic objectives with reliable methodological control.' },
+              fr: { label: 'Bien', remark: 'Bon travail (Mention Bien). Maîtrise solide des connaissances et des méthodes.' }
+            },
+            {
+              minPct: 0.8, maxPct: 0.9, color: '#06b6d4', band: 'HIGH',
+              equiv: { fr: '16–17.9/20', de: '2+ / 1- (12–13 Pkt.)', ects: 'A', us: 'B / B+', uk: 'High 1st' },
+              de: { label: 'Sehr gut (Note 1)', remark: 'Leistung entspricht den Anforderungen in besonderem Maße; hohe Präzision und Eigenständigkeit.' },
+              en: { label: 'Very Good', remark: 'Outstanding mastery, analytical clarity, and precision well above expectations.' },
+              fr: { label: 'Très bien', remark: 'Très bon travail (Mention Très bien). Grande rigueur et excellente maîtrise du sujet.' }
+            },
+            {
+              minPct: 0.9, maxPct: 1, color: '#a855f7', band: 'PEAK',
+              equiv: { fr: '18–20/20', de: '1 / 1+ (14–15 Pkt.)', ects: 'A+', us: 'A / A+', uk: 'Distinction' },
+              de: { label: 'Sehr gut (1+) · Hervorragend', remark: 'Herausragende, nahezu fehlerfreie Spitzenleistung auf höchstem Niveau.' },
+              en: { label: 'Excellent · Distinction', remark: 'Exceptional, near-flawless achievement worthy of highest academic commendation.' },
+              fr: { label: 'Excellent · Félicitations', remark: 'Résultat remarquable (18–20/20). Maîtrise exemplaire sur l’ensemble des critères.' }
+            }
+          ]
+        },
+
+        de_kmk: {
+          id: 'de_kmk',
+          shortLabel: 'DE KMK',
+          passPct: 45,
+          desc: {
+            fr: 'Barème allemand officiel KMK (Sek-II EPA · 0–15 pts / Notes 1–6) · Réussite dès 45 % (5 pts / Note 4).',
+            de: 'Offizielle deutsche KMK-Skala (Oberstufe 0–15 Pkt. / Noten 1–6) · Bestehen ab 45 % (5 Pkt. = Ausreichend).',
+            en: 'Official German KMK scale (0–15 pts / Grades 1–6) · Passing grade starts at 45% (5 pts / Grade 4).'
+          },
+          footnote: {
+            fr: 'Référence : Kultusministerkonferenz (KMK EPA / Abitur). 40–44 % correspond à 4 points (« schwach ausreichend » / déficit) ; le seuil de validation sans déficit est fixé à 5 points (45 %).',
+            de: 'Referenz: Kultusministerkonferenz (KMK EPA / Oberstufe). 40–44 % (4 Pkt.) gilt als schwach ausreichend (Defizit); 5 Punkte (Ausreichend) gelten ab 45 % als bestanden.',
+            en: 'Reference: German KMK (EPA / Sek II). 45% corresponds to 5 points (Ausreichend / Pass); 20–44% covers Mangelhaft / weak Defizit.'
+          },
+          tiers: [
+            {
+              minPct: 0, maxPct: 0.2, color: '#ef4444', band: 'NOTE 6',
+              equiv: { fr: '< 4/20', de: '6 · 0 Pkt.', ects: 'F', us: 'F', uk: 'Fail' },
+              de: { label: 'Ungenügend (Note 6 · 0 Pkt.)', remark: 'Leistung entspricht nicht den Anforderungen; selbst Grundkenntnisse fehlen weitgehend (< 20 %).' },
+              en: { label: 'Fail · Grade 6 (< 20%)', remark: 'Performance does not meet requirements; essential foundations are missing.' },
+              fr: { label: 'Nul / Très insuffisant (Note 6 DE)', remark: 'Maîtrise très en deçà des attentes (< 20 %) ; bases fondamentales absentes.' }
+            },
+            {
+              minPct: 0.2, maxPct: 0.45, color: '#f97316', band: 'NOTE 5',
+              equiv: { fr: '4–8.9/20', de: '5 / 4- (1–4 Pkt.)', ects: 'FX / F', us: 'F', uk: 'Fail / 3rd' },
+              de: { label: 'Mangelhaft (Note 5 · 1–4 Pkt.)', remark: 'Erhebliche Mängel (20–44 %); Grundkenntnisse sind jedoch in Ansätzen erkennbar und behebbar.' },
+              en: { label: 'Deficient · Grade 5 (20–44%)', remark: 'Significant deficiencies; below KMK passing threshold (45% / 5 pts).' },
+              fr: { label: 'Insuffisant (Note 5 KMK)', remark: 'Lacunes importantes (20–44 %, dont zone déficit à 4 pts). Travail de remédiation requis.' }
+            },
+            {
+              minPct: 0.45, maxPct: 0.55, color: '#eab308', band: 'NOTE 4',
+              equiv: { fr: '9–10.9/20', de: '4 · 5–6 Pkt.', ects: 'E', us: 'F', uk: '3rd / 2:2' },
+              de: { label: 'Ausreichend (Note 4 · 5–6 Pkt.)', remark: 'Leistung weist Mängel auf, entspricht aber im Ganzen noch den Anforderungen (45–54 %).' },
+              en: { label: 'Sufficient · Grade 4 (45–54%)', remark: 'Minimum KMK passing standard achieved despite noticeable weaknesses.' },
+              fr: { label: 'Passable · Seuil KMK (Note 4)', remark: 'Seuil KMK atteint (45–54 %, 5–6 points). Acquis essentiels présents malgré des fragilités.' }
+            },
+            {
+              minPct: 0.55, maxPct: 0.7, color: '#84cc16', band: 'NOTE 3',
+              equiv: { fr: '11–13.9/20', de: '3 · 7–9 Pkt.', ects: 'D / C', us: 'F / D', uk: '2:2 / 2:1' },
+              de: { label: 'Befriedigend (Note 3 · 7–9 Pkt.)', remark: 'Leistung entspricht im Allgemeinen den Anforderungen (55–69 %). Solide, brauchbare Arbeit.' },
+              en: { label: 'Satisfactory · Grade 3 (55–69%)', remark: 'General requirements met solidly across standard evaluation criteria.' },
+              fr: { label: 'Satisfaisant / Assez bien (Note 3)', remark: 'Travail convenable répondant aux attentes générales (55–69 %).' }
+            },
+            {
+              minPct: 0.7, maxPct: 0.85, color: '#22c55e', band: 'NOTE 2',
+              equiv: { fr: '14–16.9/20', de: '2 · 10–12 Pkt.', ects: 'B', us: 'C / B', uk: '1st' },
+              de: { label: 'Gut (Note 2 · 10–12 Pkt.)', remark: 'Leistung entspricht voll den Anforderungen (70–84 %). Sichere fachliche Beherrschung.' },
+              en: { label: 'Good · Grade 2 (70–84%)', remark: 'Requirements fully met with consistent clarity and accuracy.' },
+              fr: { label: 'Bien (Note 2 KMK)', remark: 'Exigences pleinement satisfaites (70–84 %). Maîtrise sûre des contenus.' }
+            },
+            {
+              minPct: 0.85, maxPct: 0.95, color: '#06b6d4', band: 'NOTE 1',
+              equiv: { fr: '17–18.9/20', de: '1 · 13–14 Pkt.', ects: 'A', us: 'B+ / A', uk: 'High 1st' },
+              de: { label: 'Sehr gut (Note 1 · 13–14 Pkt.)', remark: 'Leistung entspricht den Anforderungen in besonderem Maße (85–94 %).' },
+              en: { label: 'Very Good · Grade 1 (85–94%)', remark: 'Requirements met to an exceptional degree with strong analytical precision.' },
+              fr: { label: 'Très bien (Note 1 KMK)', remark: 'Excellente maîtrise répondant de façon remarquable aux critères (85–94 %).' }
+            },
+            {
+              minPct: 0.95, maxPct: 1, color: '#a855f7', band: '1+ (15)',
+              equiv: { fr: '19–20/20', de: '1+ · 15 Pkt.', ects: 'A+', us: 'A / A+', uk: 'Distinction' },
+              de: { label: 'Sehr gut (1+ · 15 Punkte)', remark: 'Herausragende Spitzenleistung (95–100 %), nahezu fehlerfrei und differenziert.' },
+              en: { label: 'Distinction · 1+ (95–100%)', remark: 'Highest KMK point tier (15 pts); virtually error-free distinction work.' },
+              fr: { label: 'Excellent · 15 pts KMK', remark: 'Excellence (95–100 %, note maximale 15 points). Réalisation exemplaire.' }
+            }
+          ]
+        },
+
+        us_af: {
+          id: 'us_af',
+          shortLabel: 'US A–F',
+          passPct: 60,
+          desc: {
+            fr: 'Échelle académique nord-américaine (GPA 4.0) · Seuil de réussite minimal à 60 % (D).',
+            de: 'US-amerikanische Notenskala (A–F / 4.0 GPA) · Bestehensgrenze ab 60 % (D).',
+            en: 'Standard US academic scale (A–F / 4.0 GPA) · Minimum passing threshold at 60% (D).'
+          },
+          footnote: {
+            fr: 'Selon la convention nord-américaine standard, toute note inférieure à 60 % correspond à un échec (F / 0.0 GPA), et 60–69 % à la validation minimale (D).',
+            de: 'Gemäß US-Standard gilt alles unter 60 % als nicht bestanden (F / 0.0 GPA), 60–66 % entspricht der Mindestnote D.',
+            en: 'In standard US secondary and higher-education scales, scores below 60% receive F (0.0 GPA), and 90%+ represents A-level mastery.'
+          },
+          tiers: [
+            {
+              minPct: 0, maxPct: 0.6, color: '#ef4444', band: 'F (0.0)',
+              equiv: { fr: '< 12/20', de: '6–4+ (KMK)', ects: 'F / FX / E', us: 'F (0.0)', uk: 'Fail–2:2' },
+              de: { label: 'Nicht bestanden (US: F)', remark: 'Unterhalb der US-Bestehensgrenze (< 60 %). Wesentliche Anforderungen wurden noch nicht erreicht.' },
+              en: { label: 'F · Fail (< 60%)', remark: 'Below minimum US passing standard (60%). Essential course objectives are not yet met.' },
+              fr: { label: 'Échec selon norme US (< 60 %)', remark: 'En dessous du seuil de réussite américain (60 %). Remédiation et reprise nécessaires.' }
+            },
+            {
+              minPct: 0.6, maxPct: 0.67, color: '#f97316', band: 'D (1.0)',
+              equiv: { fr: '12–13.3/20', de: 'Note 3-', ects: 'C', us: 'D / D+ (1.0)', uk: '2:1' },
+              de: { label: 'Bestanden (US-Minimum: D)', remark: 'US-Mindeststandard knapp erreicht (60–66 %). Grundlagen teilweise lückenhaft.' },
+              en: { label: 'D · Minimum Pass (60–66%)', remark: 'Barely meets minimum passing requirements; significant improvement recommended.' },
+              fr: { label: 'Passable · Seuil US (D)', remark: 'Validation minimale selon le barème américain (60–66 %). Acquis encore fragiles.' }
+            },
+            {
+              minPct: 0.67, maxPct: 0.73, color: '#eab308', band: 'C- / C',
+              equiv: { fr: '13.4–14.5/20', de: 'Note 3 / 2-', ects: 'C / B', us: 'C- / C (2.0)', uk: '2:1 / 1st' },
+              de: { label: 'Befriedigend (US: C)', remark: 'Durchschnittliche, erwartungsgemäße Leistung (67–72 % / ~2.0 GPA).' },
+              en: { label: 'C · Average / Satisfactory (67–72%)', remark: 'Acceptable, average performance meeting baseline academic criteria (2.0 GPA).' },
+              fr: { label: 'Satisfaisant (US: C)', remark: 'Travail conforme aux attentes moyennes (67–72 %). Base fonctionnelle.' }
+            },
+            {
+              minPct: 0.73, maxPct: 0.8, color: '#84cc16', band: 'C+ / B-',
+              equiv: { fr: '14.6–15.9/20', de: 'Note 2', ects: 'B', us: 'C+ / B- (2.5)', uk: '1st' },
+              de: { label: 'Solide Leistung (US: C+ / B-)', remark: 'Überdurchschnittlich gute Grundlagen (73–79 %) mit klarem Entwicklungsfortschritt.' },
+              en: { label: 'C+ / B- · Solid Progress (73–79%)', remark: 'Above-average grasp of material with consistent execution and clarity.' },
+              fr: { label: 'Assez bien / Bien- (C+ / B-)', remark: 'Travail sérieux et régulier (73–79 %). Bonne progression dans les notions.' }
+            },
+            {
+              minPct: 0.8, maxPct: 0.9, color: '#22c55e', band: 'B / B+',
+              equiv: { fr: '16–17.9/20', de: 'Note 2+ / 1-', ects: 'A', us: 'B / B+ (3.0–3.3)', uk: 'High 1st' },
+              de: { label: 'Gut (US: B / B+)', remark: 'Starke, souveräne Leistung (80–89 % / Honor Roll Bereich).' },
+              en: { label: 'B / B+ · Good / Above Average (80–89%)', remark: 'Commendable mastery and dependable critical rigor (3.0–3.3 GPA).' },
+              fr: { label: 'Bien / Très bien (US: B)', remark: 'Très bonne maîtrise et rigueur soutenue (80–89 %).' }
+            },
+            {
+              minPct: 0.9, maxPct: 0.97, color: '#06b6d4', band: 'A (4.0)',
+              equiv: { fr: '18–19.3/20', de: 'Note 1', ects: 'A+', us: 'A- / A (3.7–4.0)', uk: 'Distinction' },
+              de: { label: 'Sehr gut (US: A)', remark: 'Ausgezeichnete Leistung (90–96 % / Dean’s List & 4.0 GPA).' },
+              en: { label: 'A · Excellent (90–96%)', remark: 'Superior academic achievement demonstrating thorough command (4.0 GPA).' },
+              fr: { label: 'Excellent (US: A)', remark: 'Maîtrise supérieure et grande précision sur l’ensemble des attendus (90–96 %).' }
+            },
+            {
+              minPct: 0.97, maxPct: 1, color: '#a855f7', band: 'A+ (MAX)',
+              equiv: { fr: '19.4–20/20', de: 'Note 1+', ects: 'A+', us: 'A+ (Summa)', uk: 'Distinction+' },
+              de: { label: 'Hervorragend (US: A+)', remark: 'Spitzenleistung höchster Güteklasse (97–100 %).' },
+              en: { label: 'A+ · Highest Distinction (97–100%)', remark: 'Exemplary, near-perfect mastery worthy of highest honors.' },
+              fr: { label: 'Félicitations · Distinction max (A+)', remark: 'Performance exceptionnelle proche de la perfection (97–100 %).' }
+            }
+          ]
+        }
+      };
+
+      const UI_I18N = {
+        fr: {
+          title: 'Tableau des appréciations',
+          subtitle: (max, convLabel) => `SYNTHONISEUR TRILINGUE · DE / EN / FR · 0.00–${max} · ${convLabel}`,
+          openPreview: 'Tableau complet',
+          tunerTag: '// RÉGLAGE DE LA NOTE',
+          bandPrefix: 'PALIER',
+          convTag: '// CONVENTION INTERNATIONALE',
+          passPrefix: 'SEUIL',
+          rangeTag: '// BARÈME (10–100)',
+          customLabel: 'Perso /',
+          fineInc: 'Incréments fins',
+          stepLabel: 'PAS :',
+          outputTag: '// SORTIE TRILINGUE & ÉQUIVALENCES',
+          rangePrefix: 'TRANCHE :',
+          hintText: 'Glissez le cadran, utilisez la molette ou ← / →.',
+          inlineLink: 'Voir tout le barème →',
+          footer: (max) => `OSIRIS Portfolio · Référentiel international · Échelle 0–${max}`,
+          printTitle: 'OSIRIS Portfolio · Tableau des appréciations',
+          printFooter: (max, conv) => `OSIRIS Portfolio · Fiche A4 (${conv} · Échelle 0.00–${max})`
+        },
+        de: {
+          title: 'Bewertungs- & Notenspiegel',
+          subtitle: (max, convLabel) => `DREISPRACHIGER NOTENREGLER · DE / EN / FR · 0.00–${max} · ${convLabel}`,
+          openPreview: 'Vollständige Tabelle',
+          tunerTag: '// NOTENREGLER',
+          bandPrefix: 'STUFE',
+          convTag: '// INTERNATIONALE KONVENTION',
+          passPrefix: 'BESTEHEN',
+          rangeTag: '// SKALA (10–100)',
+          customLabel: 'Eigene /',
+          fineInc: 'Feinabstufung',
+          stepLabel: 'SCHRITT:',
+          outputTag: '// DREISPRACHIGE AUSGABE & ÄQUIVALENZEN',
+          rangePrefix: 'BEREICH:',
+          hintText: 'Regler ziehen, Mausrad nutzen oder ← / → drücken.',
+          inlineLink: 'Gesamttabelle öffnen →',
+          footer: (max) => `OSIRIS Portfolio · Internationale Notenreferenz · Skala 0–${max}`,
+          printTitle: 'OSIRIS Portfolio · Bewertungsspiegel',
+          printFooter: (max, conv) => `OSIRIS Portfolio · A4-Referenzblatt (${conv} · Skala 0.00–${max})`
+        },
+        en: {
+          title: 'Appreciations chart',
+          subtitle: (max, convLabel) => `TRILINGUAL GRADE TUNER · DE / EN / FR · 0.00–${max} · ${convLabel}`,
+          openPreview: 'Preview Chart',
+          tunerTag: '// FREQUENCY TUNER',
+          bandPrefix: 'BAND',
+          convTag: '// INTERNATIONAL CONVENTION',
+          passPrefix: 'PASS',
+          rangeTag: '// SCALE RANGE (10–100)',
+          customLabel: 'Custom /',
+          fineInc: 'Fine incrementations',
+          stepLabel: 'STEP:',
+          outputTag: '// TRILINGUAL OUTPUT & EQUIVALENCES',
+          rangePrefix: 'RANGE:',
+          hintText: 'Drag knob, scroll wheel, or press Arrow keys (← / →).',
+          inlineLink: 'View full chart →',
+          footer: (max) => `OSIRIS Portfolio · International Grading Reference · 0–${max}`,
+          printTitle: 'OSIRIS Portfolio · Appreciations Chart',
+          printFooter: (max, conv) => `OSIRIS Portfolio · A4 Reference Sheet (${conv} · 0.00–${max})`
+        }
+      };
+
+      const TABLE_META = {
+        de: {
+          title: 'Vollständige Bewertungstabelle',
+          subtitle: (max, conv) => `Referenztabelle (${conv} · Skala 0–${max}) · Deutsch`,
+          range: 'Bereich',
+          label: 'Bewertung',
+          equiv: 'Intl. Vergleich',
+          remark: 'KMK- / Bewertungshinweis',
+          printBtn: 'PDF / Drucken'
+        },
+        en: {
+          title: 'Full Appreciation Reference Chart',
+          subtitle: (max, conv) => `Reference Chart (${conv} · 0–${max} Scale) · English`,
+          range: 'Range',
+          label: 'Appreciation',
+          equiv: 'Intl. Mapping',
+          remark: 'Criteria & Remark',
+          printBtn: 'Export PDF / Print'
+        },
+        fr: {
+          title: 'Tableau complet des appréciations',
+          subtitle: (max, conv) => `Tableau de référence (${conv} · Échelle 0–${max}) · Français`,
+          range: 'Tranche',
+          label: 'Appréciation',
+          equiv: 'Équivalences',
+          remark: 'Critères & remarque',
+          printBtn: 'Exporter PDF / Imprimer'
+        },
+        all: {
+          title: 'Tableau international trilingue / Reference Chart',
+          subtitle: (max, conv) => `Trilingual Reference (${conv} · 0–${max}) · DE / EN / FR`,
+          printBtn: 'Export PDF / Print'
+        }
+      };
+
+      function clampRange(val) {
+        const num = parseFloat(val);
+        if (!Number.isFinite(num)) return 20;
+        return Math.max(10, Math.min(100, Math.round(num)));
+      }
+
+      function parseQueryOverrides() {
+        const params = new URLSearchParams(window.location.search);
+        const qTheme = (params.get('theme') || '').toLowerCase();
+        const qLang = (params.get('lang') || '').toLowerCase();
+        const isEmbed = params.get('embed') === '1';
+        return {
+          theme: (qTheme === 'light' || qTheme === 'dark') ? qTheme : null,
+          lang: (qLang === 'fr' || qLang === 'de' || qLang === 'en') ? qLang : null,
+          isEmbed
+        };
+      }
+
+      function detectSystemLang() {
+        const raw = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+        if (raw.startsWith('de')) return 'de';
+        if (raw.startsWith('en')) return 'en';
+        return 'fr';
+      }
+
+      function isTrustedOrigin(origin) {
+        if (!window.location.origin || window.location.origin === 'null') return true;
+        return origin === window.location.origin;
+      }
+
+      function sameOriginTarget() {
+        return (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+      }
+
+      function loadState() {
+        const overrides = parseQueryOverrides();
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          const maxScale = clampRange(saved.maxScale);
+          const grade = typeof saved.grade === 'number' && Number.isFinite(saved.grade)
+            ? Math.max(0, Math.min(maxScale, saved.grade))
+            : Number((maxScale * 0.7).toFixed(2));
+          const convention = CONVENTION_PROFILES[saved.convention] ? saved.convention : 'fr_intl';
+          const uiLang = overrides.lang || (UI_I18N[saved.uiLang] ? saved.uiLang : detectSystemLang());
+          const theme = overrides.theme || (saved.theme === 'light' ? 'light' : 'dark');
+          return {
+            grade,
+            maxScale,
+            convention,
+            uiLang,
+            fineEnabled: Boolean(saved.fineEnabled),
+            fineStep: [0.25, 0.5, 0.75].includes(saved.fineStep) ? saved.fineStep : 0.25,
+            theme,
+            isEmbed: overrides.isEmbed
+          };
+        } catch {
+          return {
+            grade: 14,
+            maxScale: 20,
+            convention: 'fr_intl',
+            uiLang: overrides.lang || detectSystemLang(),
+            fineEnabled: false,
+            fineStep: 0.25,
+            theme: overrides.theme || 'dark',
+            isEmbed: overrides.isEmbed
+          };
+        }
+      }
+
+      const els = {
+        html: document.documentElement,
+        appTitleText: document.getElementById('appTitleText'),
+        headerSubtitle: document.getElementById('headerSubtitle'),
+        openPreviewText: document.getElementById('openPreviewText'),
+        tunerTag: document.getElementById('tunerTag'),
+        convTag: document.getElementById('conventionTag'),
+        passCutoffTag: document.getElementById('passCutoffTag'),
+        convButtons: document.querySelectorAll('.conv-pill[data-conv]'),
+        convDescText: document.getElementById('convDescText'),
+        rangeDefinerTag: document.getElementById('rangeDefinerTag'),
+        customLabel: document.getElementById('customLabel'),
+        fineIncLabel: document.getElementById('fineIncLabel'),
+        stepTag: document.getElementById('stepTag'),
+        outputTag: document.getElementById('outputTag'),
+        equivStrip: document.getElementById('equivStrip'),
+        hintNavText: document.getElementById('hintNavText'),
+        inlinePreviewLink: document.getElementById('inlinePreviewLink'),
+        footerLabel: document.getElementById('footerLabel'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        iconMoon: document.getElementById('iconMoon'),
+        iconSun: document.getElementById('iconSun'),
+        knobStage: document.getElementById('knobStage'),
+        knobDial: document.getElementById('knobDial'),
+        knobRotator: document.getElementById('knobRotator'),
+        knobProgressArc: document.getElementById('knobProgressArc'),
+        knobTicks: document.getElementById('knobTicks'),
+        arcLabelMin: document.getElementById('arcLabelMin'),
+        arcLabelMid: document.getElementById('arcLabelMid'),
+        arcLabelMax: document.getElementById('arcLabelMax'),
+        knobValueDisplay: document.getElementById('knobValueDisplay'),
+        knobMaxDisplay: document.getElementById('knobMaxDisplay'),
+        knobPctDisplay: document.getElementById('knobPctDisplay'),
+        gradeInput: document.getElementById('gradeInput'),
+        stepDownBtn: document.getElementById('stepDownBtn'),
+        stepUpBtn: document.getElementById('stepUpBtn'),
+        activeRangeTag: document.getElementById('activeRangeTag'),
+        rangePresets: document.querySelectorAll('.range-preset'),
+        customRangeInput: document.getElementById('customRangeInput'),
+        fineIncCheckbox: document.getElementById('fineIncCheckbox'),
+        stepPills: document.querySelectorAll('.step-pill[data-step]'),
+        tierStatusBadge: document.getElementById('tierStatusBadge'),
+        rangeLabel: document.getElementById('rangeLabel'),
+        labelDE: document.getElementById('labelDE'),
+        remarkDE: document.getElementById('remarkDE'),
+        labelEN: document.getElementById('labelEN'),
+        remarkEN: document.getElementById('remarkEN'),
+        labelFR: document.getElementById('labelFR'),
+        remarkFR: document.getElementById('remarkFR'),
+        gradeBadges: document.querySelectorAll('.js-grade-badge'),
+        openPreviewBtn: document.getElementById('openPreviewBtn'),
+        closePreviewBtn: document.getElementById('closePreviewBtn'),
+        previewModal: document.getElementById('previewModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalSubtitle: document.getElementById('modalSubtitle'),
+        modalLangSelect: document.getElementById('modalLangSelect'),
+        modalPrintBtn: document.getElementById('modalPrintBtn'),
+        modalFootnote: document.getElementById('modalFootnote'),
+        previewTableHead: document.getElementById('previewTableHead'),
+        previewTableBody: document.getElementById('previewTableBody'),
+        printMainTitle: document.getElementById('printMainTitle'),
+        printSubtitle: document.getElementById('printSubtitle'),
+        printMetaDate: document.getElementById('printMetaDate'),
+        printTableHead: document.getElementById('printTableHead'),
+        printTableBody: document.getElementById('printTableBody'),
+        printFootnote: document.getElementById('printFootnote'),
+        printFooter: document.getElementById('printFooter')
+      };
+
+      const initial = loadState();
+      let currentMax = initial.maxScale;
+      let currentGrade = initial.grade;
+      let currentConv = initial.convention;
+      let uiLang = initial.uiLang;
+      let fineEnabled = initial.fineEnabled;
+      let fineStep = initial.fineStep;
+      let isDragging = false;
+      let selectedTableLang = uiLang === 'fr' ? 'all' : uiLang;
+
+      if (initial.isEmbed) {
+        document.body.classList.add('is-embedded');
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            grade: currentGrade,
+            maxScale: currentMax,
+            convention: currentConv,
+            uiLang,
+            fineEnabled,
+            fineStep,
+            theme: els.html.getAttribute('data-theme')
+          }));
+        } catch {}
+      }
+
+      function applyTheme(theme) {
+        const safeTheme = theme === 'light' ? 'light' : 'dark';
+        els.html.setAttribute('data-theme', safeTheme);
+        els.iconMoon.classList.toggle('hidden', safeTheme === 'light');
+        els.iconSun.classList.toggle('hidden', safeTheme === 'dark');
+      }
+
+      function applyUiLang(nextLang) {
+        const normalized = String(nextLang || '').toLowerCase();
+        if (!UI_I18N[normalized]) return;
+        uiLang = normalized;
+        els.html.setAttribute('lang', uiLang);
+        if (selectedTableLang !== 'all') {
+          selectedTableLang = uiLang;
+          els.modalLangSelect.value = selectedTableLang;
+        }
+        renderUI();
+      }
+
+      function getProfile() {
+        return CONVENTION_PROFILES[currentConv] || CONVENTION_PROFILES.fr_intl;
+      }
+
+      function getActiveStep() {
+        return fineEnabled ? fineStep : 1;
+      }
+
+      function snapGrade(val) {
+        const numeric = Number.isFinite(val) ? val : 0;
+        const clamped = Math.max(0, Math.min(currentMax, numeric));
+        const step = getActiveStep();
+        return Math.max(0, Math.min(currentMax, Number((Math.round(clamped / step) * step).toFixed(2))));
+      }
+
+      function getTier(rawGrade) {
+        const tiers = getProfile().tiers;
+        const pct = currentMax > 0 ? Math.max(0, Math.min(1, rawGrade / currentMax)) : 0;
+        if (pct >= tiers[tiers.length - 1].minPct) return tiers[tiers.length - 1];
+        return tiers.find(t => pct >= t.minPct && pct < t.maxPct) || tiers[0];
+      }
+
+      function getScaledTierBounds(tier) {
+        const min = Number((tier.minPct * currentMax).toFixed(2));
+        const max = tier.maxPct >= 1
+          ? Number(currentMax.toFixed(2))
+          : Number((tier.maxPct * currentMax - 0.01).toFixed(2));
+        return {
+          sample: Number(((min + max) / 2).toFixed(2)),
+          label: `${min.toFixed(2)} – ${max.toFixed(2)}`
+        };
+      }
+
+      function buildKnobTicks() {
+        const cx = 134;
+        const cy = 134;
+        const rOuter = 130;
+        const tickCount = 20;
+        let svg = '';
+        for (let i = 0; i <= tickCount; i++) {
+          const rad = ((MIN_ANGLE + (i / tickCount) * (MAX_ANGLE - MIN_ANGLE) - 90) * Math.PI) / 180;
+          const isMajor = i % 5 === 0;
+          const r1 = isMajor ? 122 : 125;
+          svg += `<line x1="${(cx + Math.cos(rad) * r1).toFixed(1)}" y1="${(cy + Math.sin(rad) * r1).toFixed(1)}" x2="${(cx + Math.cos(rad) * rOuter).toFixed(1)}" y2="${(cy + Math.sin(rad) * rOuter).toFixed(1)}" stroke="var(--text-muted)" stroke-width="${isMajor ? 2 : 1}" opacity="${isMajor ? 0.9 : 0.45}" />`;
+        }
+        els.knobTicks.innerHTML = svg;
+        els.arcLabelMin.textContent = '0';
+        const mid = currentMax / 2;
+        els.arcLabelMid.textContent = Number.isInteger(mid) ? String(mid) : mid.toFixed(1);
+        els.arcLabelMax.textContent = String(currentMax);
+      }
+
+      function renderUI() {
+        const ui = UI_I18N[uiLang] || UI_I18N.fr;
+        const profile = getProfile();
+        const tier = getTier(currentGrade);
+        const bounds = getScaledTierBounds(tier);
+        const formatted = currentGrade.toFixed(2);
+        const maxFormatted = currentMax.toFixed(2);
+        const ratio = currentMax > 0 ? Math.max(0, Math.min(1, currentGrade / currentMax)) : 0;
+        const angle = MIN_ANGLE + ratio * (MAX_ANGLE - MIN_ANGLE);
+
+        els.appTitleText.innerHTML = `${escapeHtml(ui.title)}<span style="color: var(--accent-magenta);">.</span>`;
+        els.openPreviewText.textContent = ui.openPreview;
+        els.tunerTag.textContent = ui.tunerTag;
+        els.convTag.textContent = ui.convTag;
+        els.passCutoffTag.textContent = `${ui.passPrefix} >= ${profile.passPct}%`;
+        els.convDescText.textContent = profile.desc[uiLang] || profile.desc.en;
+        els.rangeDefinerTag.textContent = ui.rangeTag;
+        els.customLabel.textContent = ui.customLabel;
+        els.fineIncLabel.textContent = ui.fineInc;
+        els.stepTag.textContent = ui.stepLabel;
+        els.outputTag.textContent = ui.outputTag;
+        els.hintNavText.textContent = ui.hintText;
+        els.inlinePreviewLink.textContent = ui.inlineLink;
+
+        els.convButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.conv === currentConv);
+        });
+
+        els.html.style.setProperty('--tier-color', tier.color);
+        els.knobRotator.style.transform = `rotate(${angle}deg)`;
+        els.knobProgressArc.style.stroke = tier.color;
+        els.knobProgressArc.style.strokeDashoffset = String(ARC_LENGTH * (1 - ratio));
+
+        els.knobDial.setAttribute('aria-valuemax', String(currentMax));
+        els.knobDial.setAttribute('aria-valuenow', formatted);
+        els.knobValueDisplay.textContent = formatted;
+        els.knobMaxDisplay.textContent = `/ ${maxFormatted}`;
+        els.knobPctDisplay.textContent = `${(ratio * 100).toFixed(1)}%`;
+
+        els.gradeInput.max = String(currentMax);
+        els.gradeInput.value = fineEnabled ? formatted : String(Math.round(currentGrade));
+        els.gradeInput.step = String(getActiveStep());
+
+        els.headerSubtitle.textContent = ui.subtitle(maxFormatted, profile.shortLabel);
+        els.footerLabel.textContent = ui.footer(currentMax);
+        els.activeRangeTag.textContent = `/ ${currentMax}`;
+        els.customRangeInput.value = String(currentMax);
+        els.rangePresets.forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.range, 10) === currentMax);
+        });
+
+        els.tierStatusBadge.textContent = `${ui.bandPrefix}: ${tier.band}`;
+        els.tierStatusBadge.style.color = tier.color;
+        els.tierStatusBadge.style.borderColor = tier.color;
+        els.rangeLabel.textContent = `${ui.rangePrefix} ${bounds.label}`;
+
+        const eq = tier.equiv;
+        els.equivStrip.innerHTML =
+          `<span class="equiv-pill"><span>FR</span><strong>${escapeHtml(eq.fr)}</strong></span>` +
+          `<span class="equiv-pill"><span>DE KMK</span><strong>${escapeHtml(eq.de)}</strong></span>` +
+          `<span class="equiv-pill"><span>ECTS</span><strong>${escapeHtml(eq.ects)}</strong></span>` +
+          `<span class="equiv-pill"><span>US</span><strong>${escapeHtml(eq.us)}</strong></span>` +
+          `<span class="equiv-pill"><span>UK</span><strong>${escapeHtml(eq.uk)}</strong></span>`;
+
+        els.labelDE.textContent = tier.de.label;
+        els.remarkDE.textContent = tier.de.remark;
+        els.labelEN.textContent = tier.en.label;
+        els.remarkEN.textContent = tier.en.remark;
+        els.labelFR.textContent = tier.fr.label;
+        els.remarkFR.textContent = tier.fr.remark;
+
+        els.gradeBadges.forEach(badge => {
+          badge.textContent = `${formatted} / ${currentMax}`;
+          badge.style.color = tier.color;
+        });
+
+        if (els.previewModal.classList.contains('open')) renderPreviewTable();
+      }
+
+      function setMaxScale(nextMax) {
+        const clampedMax = clampRange(nextMax);
+        const ratio = currentMax > 0 ? currentGrade / currentMax : 0;
+        currentMax = clampedMax;
+        currentGrade = snapGrade(ratio * currentMax);
+        buildKnobTicks();
+        saveState();
+        renderUI();
+      }
+
+      function setGrade(val, fromInput = false) {
+        const parsed = parseFloat(val);
+        const safe = Number.isFinite(parsed) ? parsed : 0;
+        currentGrade = fromInput
+          ? Math.max(0, Math.min(currentMax, Number(safe.toFixed(2))))
+          : snapGrade(safe);
+        saveState();
+        renderUI();
+      }
+
+      function buildTableHTML(lang, forPrint = false) {
+        const profile = getProfile();
+        const activeTier = getTier(currentGrade);
+        const dot = (color) => forPrint
+          ? `<span class="print-badge" style="background:${color};"></span>`
+          : `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${color};margin-right:6px;"></span>`;
+
+        if (lang === 'all') {
+          return {
+            head: `<tr>
+              <th style="width:18%;font-family:var(--font-mono);">Range (/ ${currentMax})</th>
+              <th style="width:20%;">Deutsch (DE)</th>
+              <th style="width:20%;">English (EN)</th>
+              <th style="width:20%;">Français (FR)</th>
+              <th style="width:22%;">Intl (FR · DE · ECTS · US)</th>
+            </tr>`,
+            body: profile.tiers.map(t => {
+              const bounds = getScaledTierBounds(t);
+              const eq = t.equiv;
+              const activeClass = !forPrint && t.minPct === activeTier.minPct ? 'current-tier-row' : '';
+              return `<tr class="${activeClass}" data-sample="${bounds.sample}">
+                <td style="font-family:var(--font-mono);white-space:nowrap;">${dot(t.color)}${escapeHtml(bounds.label)}</td>
+                <td><strong>${escapeHtml(t.de.label)}</strong></td>
+                <td><strong>${escapeHtml(t.en.label)}</strong></td>
+                <td><strong>${escapeHtml(t.fr.label)}</strong></td>
+                <td style="font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(`${eq.fr} · ${eq.de} · ${eq.ects} · ${eq.us}`)}</td>
+              </tr>`;
+            }).join('')
+          };
+        }
+
+        const m = TABLE_META[lang];
+        return {
+          head: `<tr>
+            <th style="width:17%;font-family:var(--font-mono);">${escapeHtml(m.range)} (/ ${currentMax})</th>
+            <th style="width:22%;">${escapeHtml(m.label)}</th>
+            <th style="width:22%;">${escapeHtml(m.equiv)}</th>
+            <th style="width:39%;">${escapeHtml(m.remark)}</th>
+          </tr>`,
+          body: profile.tiers.map(t => {
+            const bounds = getScaledTierBounds(t);
+            const eq = t.equiv;
+            const activeClass = !forPrint && t.minPct === activeTier.minPct ? 'current-tier-row' : '';
+            return `<tr class="${activeClass}" data-sample="${bounds.sample}">
+              <td style="font-family:var(--font-mono);white-space:nowrap;">${dot(t.color)}${escapeHtml(bounds.label)}</td>
+              <td><strong>${escapeHtml(t[lang].label)}</strong></td>
+              <td style="font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(`${eq.fr} · ${eq.de} · ECTS ${eq.ects} · US ${eq.us}`)}</td>
+              <td style="${forPrint ? '' : 'color:var(--text-secondary);'}">${escapeHtml(t[lang].remark)}</td>
+            </tr>`;
+          }).join('')
+        };
+      }
+
+      function renderPreviewTable() {
+        const profile = getProfile();
+        const meta = TABLE_META[selectedTableLang];
+        const { head, body } = buildTableHTML(selectedTableLang, false);
+        els.modalTitle.textContent = meta.title;
+        els.modalSubtitle.textContent = meta.subtitle(currentMax, profile.shortLabel);
+        els.modalPrintBtn.querySelector('span').textContent = meta.printBtn;
+        els.previewTableHead.innerHTML = head;
+        els.previewTableBody.innerHTML = body;
+        els.modalFootnote.textContent = profile.footnote[uiLang] || profile.footnote.en;
+      }
+
+      function openPreview() {
+        renderPreviewTable();
+        els.previewModal.classList.add('open');
+      }
+
+      function closePreview() {
+        els.previewModal.classList.remove('open');
+      }
+
+      function exportPDF() {
+        const ui = UI_I18N[uiLang] || UI_I18N.fr;
+        const profile = getProfile();
+        const { head, body } = buildTableHTML(selectedTableLang, true);
+        els.printMainTitle.textContent = ui.printTitle;
+        els.printSubtitle.textContent = TABLE_META[selectedTableLang].subtitle(currentMax, profile.shortLabel);
+        els.printMetaDate.textContent = new Date().toLocaleDateString();
+        els.printTableHead.innerHTML = head;
+        els.printTableBody.innerHTML = body;
+        els.printFootnote.textContent = profile.footnote[uiLang] || profile.footnote.en;
+        els.printFooter.textContent = ui.printFooter(currentMax.toFixed(2), profile.shortLabel);
+        window.print();
+      }
+
+      function updateGradeFromPointer(clientX, clientY) {
+        const rect = els.knobStage.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let deg = (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI + 90;
+        if (deg > 180) deg -= 360;
+        deg = Math.max(MIN_ANGLE, Math.min(MAX_ANGLE, deg));
+        setGrade(((deg - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE)) * currentMax);
+      }
+
+      function stopDragging(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (e && e.pointerId !== undefined && els.knobDial.hasPointerCapture(e.pointerId)) {
+          els.knobDial.releasePointerCapture(e.pointerId);
+        }
+      }
+
+      applyTheme(initial.theme);
+      els.html.setAttribute('lang', uiLang);
+      els.fineIncCheckbox.checked = fineEnabled;
+      els.stepPills.forEach(p => {
+        p.disabled = !fineEnabled;
+        p.classList.toggle('active', parseFloat(p.dataset.step) === fineStep);
+      });
+      els.modalLangSelect.value = selectedTableLang;
+
+      els.knobDial.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        els.knobDial.setPointerCapture(e.pointerId);
+        updateGradeFromPointer(e.clientX, e.clientY);
+      });
+      els.knobDial.addEventListener('pointermove', (e) => {
+        if (isDragging) updateGradeFromPointer(e.clientX, e.clientY);
+      });
+      els.knobDial.addEventListener('pointerup', stopDragging);
+      els.knobDial.addEventListener('pointercancel', stopDragging);
+
+      els.knobStage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        setGrade(currentGrade + (e.deltaY < 0 ? getActiveStep() : -getActiveStep()));
+      }, { passive: false });
+
+      els.knobDial.addEventListener('keydown', (e) => {
+        const step = getActiveStep();
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setGrade(currentGrade + step); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setGrade(currentGrade - step); }
+        else if (e.key === 'Home') { e.preventDefault(); setGrade(0); }
+        else if (e.key === 'End') { e.preventDefault(); setGrade(currentMax); }
+      });
+
+      els.stepDownBtn.addEventListener('click', () => setGrade(currentGrade - getActiveStep()));
+      els.stepUpBtn.addEventListener('click', () => setGrade(currentGrade + getActiveStep()));
+
+      els.convButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.conv;
+          if (!CONVENTION_PROFILES[id]) return;
+          currentConv = id;
+          saveState();
+          renderUI();
+        });
+      });
+
+      els.rangePresets.forEach(btn => {
+        btn.addEventListener('click', () => setMaxScale(btn.dataset.range));
+      });
+      els.customRangeInput.addEventListener('change', (e) => setMaxScale(e.target.value));
+      els.customRangeInput.addEventListener('blur', (e) => setMaxScale(e.target.value));
+
+      els.gradeInput.addEventListener('input', (e) => {
+        if (e.target.value === '') return;
+        const parsed = parseFloat(e.target.value);
+        if (Number.isFinite(parsed)) setGrade(parsed, true);
+      });
+      els.gradeInput.addEventListener('blur', () => setGrade(currentGrade, true));
+
+      els.fineIncCheckbox.addEventListener('change', (e) => {
+        fineEnabled = e.target.checked;
+        els.stepPills.forEach(p => { p.disabled = !fineEnabled; });
+        setGrade(currentGrade);
+      });
+
+      els.stepPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          if (!fineEnabled) return;
+          els.stepPills.forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          fineStep = parseFloat(pill.dataset.step);
+          setGrade(currentGrade);
+        });
+      });
+
+      els.themeToggleBtn.addEventListener('click', () => {
+        applyTheme(els.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        saveState();
+      });
+
+      els.modalLangSelect.addEventListener('change', (e) => {
+        selectedTableLang = e.target.value;
+        renderPreviewTable();
+      });
+
+      els.previewTableBody.addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-sample]');
+        if (!row) return;
+        setGrade(row.dataset.sample);
+        closePreview();
+      });
+
+      els.openPreviewBtn.addEventListener('click', openPreview);
+      els.inlinePreviewLink.addEventListener('click', openPreview);
+      els.closePreviewBtn.addEventListener('click', closePreview);
+      els.previewModal.addEventListener('click', (e) => { if (e.target === els.previewModal) closePreview(); });
+      els.modalPrintBtn.addEventListener('click', exportPDF);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (els.previewModal.classList.contains('open')) {
+          closePreview();
+          return;
+        }
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'OSIRIS_CLOSE_APPRECIATIONS' }, sameOriginTarget());
+        }
+      });
+
+      window.addEventListener('message', (ev) => {
+        if (!isTrustedOrigin(ev.origin)) return;
+        const data = ev.data;
+        if (!data || data.type !== 'OSIRIS_APPRECIATIONS_SYNC') return;
+        if (data.theme === 'light' || data.theme === 'dark') {
+          applyTheme(data.theme);
+        }
+        if (typeof data.lang === 'string') {
+          applyUiLang(data.lang);
+        }
+        saveState();
+      });
+
+      buildKnobTicks();
+      renderUI();
+    })();
+  </script>
+</body>
+</html>

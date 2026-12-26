@@ -526,6 +526,232 @@
     background: #fff;
   }
 
+  .tab-content-host {
+    width: 100%;
+    height: 100%;
+  }
+  .content:not(.has-frame) .tab-content-host {
+    height: auto;
+  }
+
+  .radio-persistent-frame {
+    display: none;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #0b1120;
+  }
+  .radio-persistent-frame.active {
+    display: block;
+  }
+
+  /* ===== Virtual Cross-Page Floating PiP Radio Player ===== */
+  .radio-pip-drag-shield {
+    position: fixed;
+    inset: 0;
+    z-index: 174;
+    cursor: grabbing;
+    display: none;
+  }
+  .radio-pip-drag-shield.active { display: block; }
+
+  .radio-pip {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%) translateY(20px);
+    z-index: 175;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    max-width: min(460px, calc(100vw - 16px));
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), 0 2px 8px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+    transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.22s cubic-bezier(.22, 1, .36, 1), border-radius 0.18s ease, padding 0.18s ease;
+  }
+  .radio-pip.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .radio-pip.is-positioned {
+    bottom: auto;
+    transform: translateY(16px);
+  }
+  .radio-pip.is-positioned.show {
+    transform: translateY(0);
+  }
+  .radio-pip.is-dragging {
+    cursor: grabbing;
+    transition: none !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .radio-pip-grip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(148, 163, 184, 0.72);
+    flex-shrink: 0;
+    padding: 2px 1px;
+  }
+
+  .radio-pip-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 10.5px;
+    color: #ffffff;
+    flex-shrink: 0;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(135deg, #0f172a, #1d4ed8);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .radio-pip-live-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 1.5px solid #0f172a;
+    animation: radioPipPulse 1.6s infinite;
+  }
+  .radio-pip.is-loading .radio-pip-live-dot {
+    background: #f59e0b;
+  }
+  @keyframes radioPipPulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+    70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+
+  .radio-pip-info {
+    min-width: 0;
+    flex: 1 1 auto;
+    max-width: 155px;
+    cursor: pointer;
+  }
+  .radio-pip-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+  }
+  .radio-pip-meta {
+    font-size: 10px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .radio-pip-status {
+    color: #fca5a5;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .radio-pip.is-loading .radio-pip-status { color: #fde68a; }
+
+  .radio-pip-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .radio-pip-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .radio-pip-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+  .radio-pip-btn.play {
+    width: 34px;
+    height: 34px;
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #ffffff;
+  }
+  .radio-pip-btn.play:hover { background: #1d4ed8; }
+  .radio-pip-btn.close:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fecaca;
+  }
+
+  /* Collapsed / Hidden compact corner pill (never blocks page footers or mobile UIs) */
+  .radio-pip.is-collapsed {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border-radius: 999px;
+    justify-content: center;
+    gap: 0;
+  }
+  .radio-pip.is-collapsed .radio-pip-grip,
+  .radio-pip.is-collapsed .radio-pip-info,
+  .radio-pip.is-collapsed .radio-pip-controls {
+    display: none;
+  }
+  .radio-pip.is-collapsed .radio-pip-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+  }
+
+  @media (max-width: 640px) {
+    .radio-pip {
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 14px;
+    }
+    .radio-pip-info { max-width: 112px; }
+    .radio-pip-btn { width: 28px; height: 28px; }
+    .radio-pip-btn.play { width: 32px; height: 32px; }
+  }
+  @media (max-width: 390px) {
+    .radio-pip-btn.hide-xs { display: none; }
+    .radio-pip-info { max-width: 92px; }
+  }
+
   .content h1 {
     margin: 0 0 6px;
     font-size: 22px;
@@ -1267,7 +1493,7 @@
 
   .tab-color-input {
     width: 100%;
-    min-width: 32px;
+    min-width: 26px;
     max-width: 49px;
     height: 20px;
     border: 1.5px solid rgba(19,60,56,0.35);
@@ -1544,8 +1770,12 @@
             <span class="tab-color-num" title="KI-Fachwörterbuch">5</span>
             <input type="color" class="tab-color-input" data-tab-id="fixed-spezwoerterbuch" value="#3aa65a" title="KI-Fachwörterbuch">
           </div>
+          <div class="tab-color-col" data-tab-id="fixed-deutschlandradio" title="Deutschland Radio">
+            <span class="tab-color-num" title="Deutschland Radio">6</span>
+            <input type="color" class="tab-color-input" data-tab-id="fixed-deutschlandradio" value="#c92a2a" title="Deutschland Radio">
+          </div>
           <div class="tab-color-col" data-tab-id="fixed-autobahnracer" title="Autobahn Racer">
-            <span class="tab-color-num" title="Autobahn Racer">6</span>
+            <span class="tab-color-num" title="Autobahn Racer">7</span>
             <input type="color" class="tab-color-input" data-tab-id="fixed-autobahnracer" value="#00529b" title="Autobahn Racer">
           </div>
           <button class="tab-color-reset-all" id="tabColorResetAll" title="Alle Tabs zurücksetzen">&#8635;</button>
@@ -1628,7 +1858,10 @@
       </button>
     </div>
 
-    <div class="content" id="content"></div>
+    <div class="content" id="content">
+      <div class="tab-content-host" id="tabContentHost"></div>
+      <iframe class="radio-persistent-frame" id="radioPersistentFrame" title="DEUTSCHLAND RADIO" allow="autoplay"></iframe>
+    </div>
   </div>
 
   <!-- Mobile: deploy arrow for side-drawer rail (hidden on desktop) -->
@@ -1652,6 +1885,55 @@
   <button class="vault-fab" id="vaultFabBtn" title="API Vault öffnen">
     <img src="../icons/vault.svg" alt="Vault" style="width:22px; height:22px; object-fit:contain;">
   </button>
+
+  <!-- ===== Virtual Cross-Page Floating PiP Radio Player =====
+       Positioned outside .panel (no overflow:hidden clipping), appears
+       automatically near the portfolio footer when Deutschland Radio is
+       playing on another tab. Freely draggable (mouse & touch) and
+       collapsible into a tiny movable pill so it never blocks page footers
+       or mobile screens. ===== -->
+  <div class="radio-pip-drag-shield" id="radioPipDragShield" aria-hidden="true"></div>
+  <div class="radio-pip" id="radioPipPlayer" role="region" aria-label="Deutschland Radio Mini-Player" aria-hidden="true">
+    <span class="radio-pip-grip" title="Ziehen zum Verschieben (Doppelklick: Position zurücksetzen)" aria-hidden="true">
+      <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor">
+        <circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/>
+        <circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/>
+        <circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/>
+      </svg>
+    </span>
+    <button type="button" class="radio-pip-badge" id="radioPipBadge" title="Deutschland Radio öffnen / Erweitern" aria-label="Deutschland Radio">
+      <span id="radioPipCode">DLF</span>
+      <span class="radio-pip-live-dot" aria-hidden="true"></span>
+    </button>
+    <div class="radio-pip-info" id="radioPipInfo" title="Zum Deutschland Radio Tab wechseln">
+      <div class="radio-pip-name" id="radioPipName">Deutschlandfunk</div>
+      <div class="radio-pip-meta">
+        <span class="radio-pip-status" id="radioPipStatus">LIVE</span>
+        <span>•</span>
+        <span id="radioPipTimer">00:00</span>
+      </div>
+    </div>
+    <div class="radio-pip-controls">
+      <button type="button" class="radio-pip-btn" id="radioPipPrev" title="Vorheriger Sender" aria-label="Vorheriger Sender">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
+      <button type="button" class="radio-pip-btn play" id="radioPipPlay" title="Pause / Abspielen" aria-label="Pause oder Abspielen">
+        <svg id="radioPipPlayIco" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
+      <button type="button" class="radio-pip-btn" id="radioPipNext" title="Nächster Sender" aria-label="Nächster Sender">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+      </button>
+      <button type="button" class="radio-pip-btn hide-xs" id="radioPipMute" title="Stummschalten" aria-label="Stummschalten">
+        <svg id="radioPipVolIco" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button type="button" class="radio-pip-btn" id="radioPipMinimize" title="Minimieren / Ausblenden" aria-label="Minimieren">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button type="button" class="radio-pip-btn close" id="radioPipStop" title="Wiedergabe stoppen &amp; schließen" aria-label="Stoppen">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
 
   <!-- ===== Vault-Popup — eingebautes Untermenü (ersetzt das frühere
        Vollbild-iframe-Modal). Gleiche Sticker-Optik wie das
@@ -1854,6 +2136,7 @@ const FIXED_SHORTCUTS = [
   { id: 'fixed-eduhub', name: 'EDU HUB', pageSrc: 'edu-hub.html', icon: '../icons/eduhub-default.png' },
   { id: 'fixed-woerterbuch', name: 'KI-WÖRTERBUCH', pageSrc: 'woerterbuch.html', icon: '../icons/ki-woerterbuch-v2.png' },
   { id: 'fixed-spezwoerterbuch', name: 'KI-FACHWÖRTERBUCH', pageSrc: 'fachwoerterbuch.html', icon: '../icons/ki-fachwoerterbuch-v2.png' },
+  { id: 'fixed-deutschlandradio', name: 'DEUTSCHLAND RADIO', pageSrc: 'deutschland-radio.html', icon: '../icons/icon_deutschland_radio.svg' },
   { id: 'fixed-autobahnracer', name: 'AUTOBAHN RACER', pageSrc: 'autobahn_racer.html', icon: '../icons/icon_autobahn_racer.svg' },
 ];
 
@@ -1871,6 +2154,9 @@ const TABS_KEY = 'portfolioTabsState';
 
 const subpageList = document.getElementById('subpageList');
 const content = document.getElementById('content');
+const tabContentHost = document.getElementById('tabContentHost');
+const radioPersistentFrame = document.getElementById('radioPersistentFrame');
+const RADIO_TAB_ID = 'fixed-deutschlandradio';
 const tabGroup = document.getElementById('tabGroup');
 const tabGroupWrap = document.getElementById('tabGroupWrap');
 const tabWarning = document.getElementById('tabWarning');
@@ -2401,6 +2687,9 @@ function closeTabById(id) {
   const idx = openTabs.indexOf(id);
   if (idx === -1) return;
   openTabs.splice(idx, 1);
+  if (id === RADIO_TAB_ID) {
+    stopAndUnloadRadioFrame();
+  }
   if (activeTabId === id) {
     activeTabId = openTabs[Math.max(0, idx - 1)] || DEFAULT_TAB_ID;
   }
@@ -2494,23 +2783,303 @@ function renderContent() {
   content.style.borderTopColor = settings.navStyle === 'portefolio'
     ? (item.page.color || 'transparent')
     : 'transparent';
+
+  // Keep Deutschland Radio mounted persistently so audio streams uninterrupted
+  // across every portfolio tab via the floating PiP mini-player.
+  if (activeTabId === RADIO_TAB_ID && item.link && item.link.pageSrc) {
+    content.classList.add('has-frame');
+    tabContentHost.style.display = 'none';
+    if (!radioPersistentFrame.getAttribute('src')) {
+      radioPersistentFrame.setAttribute('src', item.link.pageSrc);
+    }
+    radioPersistentFrame.classList.add('active');
+    updateVaultFab();
+    updateRadioPipUI();
+    return;
+  }
+
+  // Hide persistent radio iframe without unloading it when viewing other tabs
+  radioPersistentFrame.classList.remove('active');
+  tabContentHost.style.display = '';
+
   if (item.link && (item.link.pageContent || item.link.pageSrc)) {
     content.classList.add('has-frame');
     const frameAttr = item.link.pageContent
       ? `srcdoc="${escapeHtml(item.link.pageContent)}"`
       : `src="${escapeHtml(item.link.pageSrc)}"`;
-    content.innerHTML = `<iframe class="page-frame" title="${escapeHtml(item.sub.name)}" ${frameAttr}></iframe>`;
+    tabContentHost.innerHTML = `<iframe class="page-frame" title="${escapeHtml(item.sub.name)}" ${frameAttr}></iframe>`;
     updateVaultFab();
+    updateRadioPipUI();
     return;
   }
   content.classList.remove('has-frame');
-  content.innerHTML = `
+  tabContentHost.innerHTML = `
     <p class="eyebrow" style="color:${item.page.color}">${escapeHtml(item.page.label)}</p>
     <h1>${escapeHtml(item.sub.name)}</h1>
     <p>Dies ist der Bereich „${escapeHtml(item.sub.name)}“ unter ${escapeHtml(item.page.label)}. Fügen Sie hier den eigentlichen Inhalt für diese Unterseite ein.</p>
   `;
   updateVaultFab();
+  updateRadioPipUI();
 }
+
+/* =====================================================================
+   VIRTUAL CROSS-PAGE FLOATING PIP RADIO PLAYER
+   Controls the persistent #radioPersistentFrame across every portfolio
+   page without modifying individual subpages.
+   ===================================================================== */
+const RADIO_PIP_STORAGE_KEY = 'osiris_radio_pip_ui_v1';
+const radioPipPlayer = document.getElementById('radioPipPlayer');
+const radioPipDragShield = document.getElementById('radioPipDragShield');
+const radioPipBadge = document.getElementById('radioPipBadge');
+const radioPipCode = document.getElementById('radioPipCode');
+const radioPipInfo = document.getElementById('radioPipInfo');
+const radioPipName = document.getElementById('radioPipName');
+const radioPipStatus = document.getElementById('radioPipStatus');
+const radioPipTimer = document.getElementById('radioPipTimer');
+const radioPipPlayIco = document.getElementById('radioPipPlayIco');
+const radioPipVolIco = document.getElementById('radioPipVolIco');
+
+let radioPipState = {
+  status: 'ready',
+  playing: false,
+  loading: false,
+  muted: false,
+  lang: 'de',
+  timer: '00:00',
+  station: { id: 'dlf', name: 'Deutschlandfunk', short: 'DLF', color: 'linear-gradient(135deg,#0f172a,#1d4ed8)' }
+};
+
+let radioPipUI = { x: null, y: null, collapsed: false };
+try {
+  const savedPip = JSON.parse(localStorage.getItem(RADIO_PIP_STORAGE_KEY) || 'null');
+  if (savedPip && typeof savedPip === 'object') {
+    if (typeof savedPip.x === 'number' && Number.isFinite(savedPip.x)) radioPipUI.x = savedPip.x;
+    if (typeof savedPip.y === 'number' && Number.isFinite(savedPip.y)) radioPipUI.y = savedPip.y;
+    if (typeof savedPip.collapsed === 'boolean') radioPipUI.collapsed = savedPip.collapsed;
+  }
+} catch (_) {}
+
+function saveRadioPipUI() {
+  try { localStorage.setItem(RADIO_PIP_STORAGE_KEY, JSON.stringify(radioPipUI)); } catch (_) {}
+}
+
+function sendRadioCommand(cmd) {
+  if (!radioPersistentFrame || !radioPersistentFrame.contentWindow) return;
+  try {
+    const targetOrigin = (window.location.origin && window.location.origin !== 'null')
+      ? window.location.origin
+      : '*';
+    radioPersistentFrame.contentWindow.postMessage({ type: 'osirisRadioCmd', cmd }, targetOrigin);
+  } catch (_) {}
+}
+
+function stopAndUnloadRadioFrame() {
+  sendRadioCommand('stop');
+  if (radioPersistentFrame) {
+    radioPersistentFrame.classList.remove('active');
+    radioPersistentFrame.removeAttribute('src');
+  }
+  radioPipState.status = 'ready';
+  radioPipState.playing = false;
+  radioPipState.loading = false;
+  updateRadioPipUI();
+}
+
+function clampRadioPipPosition() {
+  if (!radioPipPlayer) return;
+  if (radioPipUI.x === null || radioPipUI.y === null) {
+    radioPipPlayer.classList.remove('is-positioned');
+    radioPipPlayer.style.left = '';
+    radioPipPlayer.style.top = '';
+    return;
+  }
+  radioPipPlayer.classList.add('is-positioned');
+  const rect = radioPipPlayer.getBoundingClientRect();
+  const w = rect.width || (radioPipUI.collapsed ? 46 : 320);
+  const h = rect.height || 48;
+  const maxX = Math.max(8, window.innerWidth - w - 8);
+  const maxY = Math.max(8, window.innerHeight - h - 8);
+  radioPipUI.x = Math.min(maxX, Math.max(8, radioPipUI.x));
+  radioPipUI.y = Math.min(maxY, Math.max(8, radioPipUI.y));
+  radioPipPlayer.style.left = Math.round(radioPipUI.x) + 'px';
+  radioPipPlayer.style.top = Math.round(radioPipUI.y) + 'px';
+}
+
+function updateRadioPipUI() {
+  if (!radioPipPlayer) return;
+  const isActiveAudio = radioPipState.status === 'playing' || radioPipState.status === 'loading';
+  const shouldShow = isActiveAudio && activeTabId !== RADIO_TAB_ID;
+
+  const st = radioPipState.station || {};
+  if (radioPipBadge && st.color) radioPipBadge.style.background = st.color;
+  if (radioPipCode) radioPipCode.textContent = (st.short || 'FM').slice(0, 5);
+  if (radioPipName) radioPipName.textContent = st.name || 'Deutschland Radio';
+  if (radioPipTimer) radioPipTimer.textContent = radioPipState.timer || '00:00';
+  if (radioPipStatus) {
+    const isFr = radioPipState.lang === 'fr';
+    radioPipStatus.textContent = radioPipState.status === 'loading'
+      ? (isFr ? 'CONNEXION…' : 'VERBINDE…')
+      : (isFr ? 'EN DIRECT' : 'LIVE');
+  }
+  if (radioPipPlayIco) {
+    radioPipPlayIco.innerHTML = isActiveAudio
+      ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  }
+  if (radioPipVolIco) {
+    radioPipVolIco.innerHTML = radioPipState.muted
+      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>';
+  }
+
+  radioPipPlayer.classList.toggle('is-loading', radioPipState.status === 'loading');
+  radioPipPlayer.classList.toggle('is-collapsed', !!radioPipUI.collapsed);
+  radioPipPlayer.classList.toggle('show', shouldShow);
+  radioPipPlayer.setAttribute('aria-hidden', String(!shouldShow));
+
+  if (shouldShow) {
+    requestAnimationFrame(clampRadioPipPosition);
+  }
+}
+
+window.addEventListener('message', (e) => {
+  if (!radioPersistentFrame || !radioPersistentFrame.contentWindow) return;
+  if (e.source !== radioPersistentFrame.contentWindow) return;
+  if (window.location.origin && window.location.origin !== 'null' && e.origin !== window.location.origin) return;
+  if (!e.data || e.data.type !== 'osirisRadioState' || !e.data.payload) return;
+  const p = e.data.payload;
+  radioPipState = {
+    status: String(p.status || 'ready'),
+    playing: !!p.playing,
+    loading: !!p.loading,
+    muted: !!p.muted,
+    lang: p.lang === 'fr' ? 'fr' : 'de',
+    timer: String(p.timer || '00:00').slice(0, 12),
+    station: p.station && typeof p.station === 'object' ? {
+      id: String(p.station.id || ''),
+      name: String(p.station.name || 'Deutschland Radio').slice(0, 60),
+      short: String(p.station.short || 'FM').slice(0, 6),
+      color: /^linear-gradient\([0-9a-zA-Z#(),.%\s-]+\)$/.test(String(p.station.color || ''))
+        ? String(p.station.color)
+        : 'linear-gradient(135deg,#0f172a,#1d4ed8)'
+    } : radioPipState.station
+  };
+  updateRadioPipUI();
+});
+
+// Controls
+document.getElementById('radioPipPrev').addEventListener('click', (e) => { e.stopPropagation(); sendRadioCommand('prev'); });
+document.getElementById('radioPipPlay').addEventListener('click', (e) => { e.stopPropagation(); sendRadioCommand('togglePlay'); });
+document.getElementById('radioPipNext').addEventListener('click', (e) => { e.stopPropagation(); sendRadioCommand('next'); });
+document.getElementById('radioPipMute').addEventListener('click', (e) => { e.stopPropagation(); sendRadioCommand('mute'); });
+document.getElementById('radioPipMinimize').addEventListener('click', (e) => {
+  e.stopPropagation();
+  radioPipUI.collapsed = true;
+  saveRadioPipUI();
+  updateRadioPipUI();
+});
+document.getElementById('radioPipStop').addEventListener('click', (e) => {
+  e.stopPropagation();
+  sendRadioCommand('stop');
+});
+
+let pipWasDragged = false;
+radioPipBadge.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (pipWasDragged) { pipWasDragged = false; return; }
+  if (radioPipUI.collapsed) {
+    radioPipUI.collapsed = false;
+    saveRadioPipUI();
+    updateRadioPipUI();
+  } else {
+    openTabById(RADIO_TAB_ID);
+  }
+});
+radioPipInfo.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (pipWasDragged) { pipWasDragged = false; return; }
+  openTabById(RADIO_TAB_ID);
+});
+
+// Freely movable Pointer Events drag (mouse + touch, smooth over cross-page iframes)
+(function initRadioPipDrag() {
+  if (!radioPipPlayer) return;
+  let dragging = false;
+  let moved = false;
+  let pointerId = null;
+  let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+  radioPipPlayer.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    // Allow dragging from grip, info, background, or collapsed badge; ignore action buttons when expanded
+    const hitBtn = e.target.closest('.radio-pip-btn');
+    if (hitBtn) return;
+    dragging = true;
+    moved = false;
+    pipWasDragged = false;
+    pointerId = e.pointerId;
+    const rect = radioPipPlayer.getBoundingClientRect();
+    origLeft = rect.left;
+    origTop = rect.top;
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== pointerId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!moved && Math.hypot(dx, dy) > 5) {
+      moved = true;
+      pipWasDragged = true;
+      try { radioPipPlayer.setPointerCapture(pointerId); } catch (_) {}
+      radioPipPlayer.classList.add('is-dragging', 'is-positioned');
+      if (radioPipDragShield) radioPipDragShield.classList.add('active');
+    }
+    if (!moved) return;
+    const rect = radioPipPlayer.getBoundingClientRect();
+    const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+    const maxY = Math.max(8, window.innerHeight - rect.height - 8);
+    radioPipUI.x = Math.min(maxX, Math.max(8, origLeft + dx));
+    radioPipUI.y = Math.min(maxY, Math.max(8, origTop + dy));
+    radioPipPlayer.style.left = Math.round(radioPipUI.x) + 'px';
+    radioPipPlayer.style.top = Math.round(radioPipUI.y) + 'px';
+  });
+
+  function endDrag(e) {
+    if (!dragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+    dragging = false;
+    if (moved) {
+      try { radioPipPlayer.releasePointerCapture(pointerId); } catch (_) {}
+    }
+    pointerId = null;
+    radioPipPlayer.classList.remove('is-dragging');
+    if (radioPipDragShield) radioPipDragShield.classList.remove('active');
+    if (moved) {
+      saveRadioPipUI();
+      setTimeout(() => { pipWasDragged = false; }, 60);
+    }
+  }
+
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Double-click grip to snap back to default bottom-center footer dock position
+  const grip = radioPipPlayer.querySelector('.radio-pip-grip');
+  if (grip) {
+    grip.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      radioPipUI.x = null;
+      radioPipUI.y = null;
+      saveRadioPipUI();
+      clampRadioPipPosition();
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    if (radioPipPlayer.classList.contains('show')) clampRadioPipPosition();
+  });
+})();
 
 
 function updateVaultFab() {
@@ -3116,6 +3685,7 @@ const defaultTabColors = {
   'fixed-eduhub': '#e0393f',
   'fixed-woerterbuch': '#3aa65a',
   'fixed-spezwoerterbuch': '#3aa65a',
+  'fixed-deutschlandradio': '#c92a2a',
   'fixed-autobahnracer': '#00529b'
 };
 const fontOptions = [

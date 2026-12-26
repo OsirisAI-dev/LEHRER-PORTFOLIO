@@ -18,7 +18,7 @@
  * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
  */
 
-const CACHE_VERSION = 'v48';
+const CACHE_VERSION = 'v50';
 const CACHE_NAME    = `osiris-pwa-${CACHE_VERSION}`;
 
 const AI_HOSTNAMES = [
@@ -74,17 +74,20 @@ const PRECACHE_URLS = [
   './pages/edu-hub.html',
   './pages/woerterbuch.html',
   './pages/fachwoerterbuch.html',
+  './pages/deutschland-radio.html',
   './pages/autobahn_racer.html',
   './pages/api-anleitung.html',
   './pages/portfolio-subpage.html',
   './pages/lehrskizze-editor.html',
   './pages/cahier-notes.html',
+  './pages/appreciations-chart.html',
 
   './assets/library-bg.webp',
   './assets/wiki-globe.webp',
   './icons/cahier-notes.png',
   './icons/switch_fach.png',
   './icons/switch_woerterbuch.png',
+  './icons/icon_deutschland_radio.svg',
   './icons/icon_autobahn_racer.svg',
 
   './js/smart_tutor.js',
