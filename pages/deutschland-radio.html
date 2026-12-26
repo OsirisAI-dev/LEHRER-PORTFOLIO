@@ -558,79 +558,129 @@
 
     .region-map-body {
       display: grid;
-      grid-template-columns: 162px 1fr;
-      gap: 12px;
+      grid-template-columns: 204px 1fr;
+      gap: 14px;
       align-items: stretch;
     }
 
     .germany-map-stage {
       position: relative;
-      border-radius: 10px;
+      border-radius: 11px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #dbeafe;
+      background: linear-gradient(180deg, #e0f2fe 0%, #eff6ff 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
+      padding: 6px;
       user-select: none;
     }
 
     body.dark .germany-map-stage {
-      background: #0b1220;
+      background: linear-gradient(180deg, #0a1426 0%, #0f172a 100%);
     }
 
     .germany-map-svg {
       width: 100%;
-      max-width: 152px;
+      max-width: 192px;
       height: auto;
       display: block;
+      filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.14));
     }
 
-    .map-grid-line {
-      stroke: rgba(15, 23, 42, 0.08);
-      stroke-width: 0.9;
-    }
-    body.dark .map-grid-line {
-      stroke: rgba(148, 163, 184, 0.12);
+    body.dark .germany-map-svg {
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.48));
     }
 
-    .map-landmass {
-      fill: #f8fafc;
-      stroke: #64748b;
-      stroke-width: 1.9;
-      stroke-linejoin: round;
-    }
-    body.dark .map-landmass {
-      fill: #1e293b;
+    /* Realistic 16-Bundesländer Cartographic Styles */
+    .de-state {
       stroke: #475569;
+      stroke-width: 1.45;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      cursor: pointer;
+      transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+    body.dark .de-state { stroke: #64748b; }
+
+    .de-state.tone-a { fill: #cde4ff; }
+    .de-state.tone-b { fill: #fef3c7; }
+    .de-state.tone-c { fill: #ccf5dc; }
+    .de-state.tone-d { fill: #fecdd3; }
+
+    body.dark .de-state.tone-a { fill: #1d3557; }
+    body.dark .de-state.tone-b { fill: #3c3424; }
+    body.dark .de-state.tone-c { fill: #1b3d33; }
+    body.dark .de-state.tone-d { fill: #462535; }
+
+    .de-state:hover {
+      filter: brightness(0.95);
+      stroke: #1d4ed8;
+      stroke-width: 2;
+    }
+    body.dark .de-state:hover {
+      filter: brightness(1.22);
+      stroke: #38bdf8;
     }
 
-    .map-river {
-      fill: none;
-      stroke: rgba(2, 132, 199, 0.28);
-      stroke-width: 1.1;
-      stroke-linecap: round;
+    .de-state.is-dimmed { opacity: 0.45; }
+
+    .de-state.is-highlighted {
+      fill: #fde047 !important;
+      stroke: #b91c1c !important;
+      stroke-width: 2.2 !important;
+      opacity: 1 !important;
     }
-    body.dark .map-river {
-      stroke: rgba(56, 189, 248, 0.25);
+    body.dark .de-state.is-highlighted {
+      fill: #2563eb !important;
+      stroke: #93c5fd !important;
+      stroke-width: 2.2 !important;
+      opacity: 1 !important;
     }
+
+    .de-island {
+      fill: #e2e8f0;
+      stroke: #64748b;
+      stroke-width: 1;
+      pointer-events: none;
+    }
+    body.dark .de-island { fill: #334155; stroke: #64748b; }
+
+    .de-lake {
+      fill: #0284c7;
+      stroke: #0369a1;
+      stroke-width: 0.9;
+      pointer-events: none;
+    }
+    body.dark .de-lake { fill: #0ea5e9; stroke: #38bdf8; }
+
+    .de-compass { color: #334155; opacity: 0.78; pointer-events: none; }
+    body.dark .de-compass { color: #94a3b8; opacity: 0.82; }
 
     .map-pin { cursor: pointer; }
     .map-pin circle {
-      fill: #0284c7;
+      fill: #0f172a;
+      stroke: #ffffff;
+      stroke-width: 1.4;
       transition: r 0.16s ease, fill 0.16s ease;
     }
-    body.dark .map-pin circle { fill: #38bdf8; }
-    .map-pin:hover circle, .map-pin.is-active circle { fill: #eab308; }
+    body.dark .map-pin circle { fill: #38bdf8; stroke: #0f172a; }
+    .map-pin:hover circle, .map-pin.is-active circle { fill: #dc2626; }
     .map-pin text {
-      font-size: 6.4px;
+      font-size: 9.5px;
       font-weight: 800;
-      fill: #334155;
+      fill: #0f172a;
+      paint-order: stroke;
+      stroke: rgba(255, 255, 255, 0.9);
+      stroke-width: 2.6px;
+      stroke-linejoin: round;
       text-anchor: middle;
       pointer-events: none;
     }
-    body.dark .map-pin text { fill: #cbd5e1; }
+    body.dark .map-pin text {
+      fill: #f8fafc;
+      stroke: rgba(11, 17, 32, 0.92);
+    }
 
     .map-beacon {
       transition: transform 0.34s cubic-bezier(.22, 1, .36, 1);
@@ -638,7 +688,7 @@
     }
 
     .map-beacon-pulse {
-      fill: rgba(239, 68, 68, 0.24);
+      fill: rgba(239, 68, 68, 0.28);
       transform-box: fill-box;
       transform-origin: center;
       animation: mapBeaconPulse 1.7s ease-out infinite;
@@ -650,17 +700,17 @@
 
     .map-beacon-coverage {
       fill: rgba(239, 68, 68, 0.08);
-      stroke: rgba(239, 68, 68, 0.42);
-      stroke-width: 1;
-      stroke-dasharray: 3 2.5;
+      stroke: rgba(220, 38, 38, 0.55);
+      stroke-width: 1.8;
+      stroke-dasharray: 5 4;
       opacity: 0;
       transition: opacity 0.22s ease;
     }
 
     @keyframes mapBeaconPulse {
-      0% { transform: scale(0.7); opacity: 0.85; }
-      75% { transform: scale(1.85); opacity: 0; }
-      100% { transform: scale(1.85); opacity: 0; }
+      0% { transform: scale(0.7); opacity: 0.9; }
+      75% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
     }
 
     .region-map-list-wrap {
@@ -683,7 +733,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 178px;
+      max-height: 238px;
       overflow-y: auto;
       padding-right: 4px;
       scrollbar-width: thin;
@@ -1297,10 +1347,13 @@
         grid-template-columns: 1fr;
       }
       .germany-map-stage {
-        max-height: 180px;
+        max-height: 235px;
       }
       .germany-map-svg {
-        max-width: 132px;
+        max-width: 168px;
+      }
+      .region-map-list {
+        max-height: 164px;
       }
       .region-control-wrap {
         width: 100%;
@@ -1451,34 +1504,94 @@
         </div>
 
         <div class="region-map-body">
-          <div id="germany-map-stage" class="germany-map-stage" title="Scrollen oder auf eine Region klicken">
-            <svg class="germany-map-svg" viewBox="0 0 138 168" role="img" aria-label="Deutschlandkarte">
-              <!-- Subtle Radar Grid -->
-              <line class="map-grid-line" x1="28" y1="0" x2="28" y2="168"/>
-              <line class="map-grid-line" x1="56" y1="0" x2="56" y2="168"/>
-              <line class="map-grid-line" x1="84" y1="0" x2="84" y2="168"/>
-              <line class="map-grid-line" x1="112" y1="0" x2="112" y2="168"/>
-              <line class="map-grid-line" x1="0" y1="28" x2="138" y2="28"/>
-              <line class="map-grid-line" x1="0" y1="56" x2="138" y2="56"/>
-              <line class="map-grid-line" x1="0" y1="84" x2="138" y2="84"/>
-              <line class="map-grid-line" x1="0" y1="112" x2="138" y2="112"/>
-              <line class="map-grid-line" x1="0" y1="140" x2="138" y2="140"/>
-              <!-- German Black-Red-Gold Corner Horizon Bar -->
-              <rect x="7" y="7" width="14" height="3" fill="#111827"/>
-              <rect x="7" y="10" width="14" height="3" fill="#dc2626"/>
-              <rect x="7" y="13" width="14" height="3" fill="#facc15"/>
-              <!-- Realistic Lightweight Germany Outline -->
-              <polygon class="map-landmass" points="60,10 67,13 69,21 82,24 95,21 107,27 116,40 118,56 123,68 114,79 104,83 98,92 114,108 115,122 107,134 111,146 98,152 85,156 70,152 54,154 38,154 28,148 32,130 26,114 18,102 16,86 22,66 30,52 32,37 46,32 53,24 54,15"/>
-              <!-- Subtle River Hints (Rhine & Elbe) -->
-              <path class="map-river" d="M23,74 Q32,96 36,118 T39,149"/>
-              <path class="map-river" d="M55,32 Q74,48 92,68 T112,79"/>
-              <!-- Region Pins -->
+          <div id="germany-map-stage" class="germany-map-stage" title="Scrollen oder auf ein Bundesland klicken">
+            <svg class="germany-map-svg" viewBox="0 0 300 400" role="img" aria-label="Deutschlandkarte mit 16 Bundesländern">
+              <!-- Minimalist Compass Rose -->
+              <g class="de-compass" transform="translate(30, 32)">
+                <text x="0" y="-17" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">N</text>
+                <polygon points="0,-13 3.5,-3 0,-5.5 -3.5,-3" fill="currentColor"/>
+                <polygon points="0,13 3.5,3 0,5.5 -3.5,3" fill="none" stroke="currentColor" stroke-width="1"/>
+                <polygon points="-13,0 -3,-3.5 -5.5,0 -3,3.5" fill="none" stroke="currentColor" stroke-width="1"/>
+                <polygon points="13,0 3,-3.5 5.5,0 3,3.5" fill="none" stroke="currentColor" stroke-width="1"/>
+                <circle cx="0" cy="0" r="2" fill="currentColor"/>
+              </g>
+              <!-- German Flag Scale Accent -->
+              <g transform="translate(244, 246)">
+                <rect x="0" y="0" width="38" height="3.5" rx="1" fill="#111827"/>
+                <rect x="0" y="3.5" width="38" height="3.5" fill="#dc2626"/>
+                <rect x="0" y="7" width="38" height="3.5" rx="1" fill="#facc15"/>
+              </g>
+              <!-- North & East Frisian Islands + Fehmarn -->
+              <g class="de-islands">
+                <polygon class="de-island" points="87,1 91,3 88,16 84,14"/>
+                <polygon class="de-island" points="92,19 98,18 97,24 91,23"/>
+                <polygon class="de-island" points="167,29 175,30 174,36 166,35"/>
+                <ellipse class="de-island" cx="37" cy="72" rx="4.5" ry="2"/>
+                <ellipse class="de-island" cx="50" cy="67" rx="5" ry="1.8"/>
+                <ellipse class="de-island" cx="63" cy="64" rx="5.5" ry="1.8"/>
+              </g>
+              <!-- 16 Realistic Bundesländer Polygons (Shared Exact Border Vertices) -->
+              <g id="de-states-layer">
+                <!-- Schleswig-Holstein (Nord / NDR) -->
+                <polygon class="de-state tone-a" data-state="sh" data-region="Nord" data-de="Schleswig-Holstein" data-fr="Schleswig-Holstein"
+                  points="95,8 112,11 123,10 135,19 136,27 153,38 165,36 159,53 165,58 163,68 161,76 156,86 149,85 143,76 136,75 129,77 127,73 114,65 104,59 100,50 104,42 96,39 98,30 105,27 99,20"/>
+                <!-- Mecklenburg-Vorpommern (Nord / NDR) -->
+                <polygon class="de-state tone-c" data-state="mv" data-region="Nord" data-de="Mecklenburg-Vorpommern" data-fr="Mecklembourg-Poméranie occ."
+                  points="165,58 173,55 179,59 189,49 200,44 211,35 222,34 233,22 242,23 245,34 236,40 246,46 257,46 264,54 259,63 266,66 270,77 268,86 255,81 247,89 238,94 223,95 207,92 196,89 184,98 177,100 168,94 160,90 156,86 161,76 163,68"/>
+                <!-- Niedersachsen (Nord / NDR) -->
+                <polygon class="de-state tone-b" data-state="ni" data-region="Nord" data-de="Niedersachsen" data-fr="Basse-Saxe"
+                  points="104,59 114,65 127,73 129,77 128,80 134,83 141,86 146,83 149,85 156,86 160,90 168,94 177,100 181,106 173,111 162,116 163,126 168,134 167,145 162,152 155,160 158,168 156,174 148,176 141,178 134,181 129,187 125,192 122,188 124,179 118,175 112,169 116,162 109,155 105,147 112,140 103,134 92,132 84,142 76,149 69,144 61,136 51,139 41,137 34,130 33,121 42,120 46,112 48,101 49,91 43,83 45,75 56,68 70,68 75,75 81,78 83,71 91,69 94,59"/>
+                <!-- Hamburg (Nord / NDR) -->
+                <polygon class="de-state tone-d" data-state="hh" data-region="Nord" data-de="Hamburg" data-fr="Hambourg"
+                  points="129,77 136,75 143,76 146,83 141,86 134,83 128,80"/>
+                <!-- Bremen & Bremerhaven (Bremen / RB) -->
+                <polygon class="de-state tone-d" data-state="hb" data-region="Bremen" data-de="Bremen" data-fr="Brême"
+                  points="91,95 98,97 103,102 99,107 93,103"/>
+                <polygon class="de-state tone-d" data-state="hb" data-region="Bremen" data-de="Bremerhaven (Bremen)" data-fr="Bremerhaven (Brême)"
+                  points="90,74 94,75 93,81 89,80"/>
+                <!-- Brandenburg (Berlin/BB / rbb) -->
+                <polygon class="de-state tone-a" data-state="bb" data-region="Berlin/BB" data-de="Brandenburg" data-fr="Brandebourg"
+                  points="177,100 184,98 196,89 207,92 223,95 238,94 247,89 255,81 268,86 272,96 266,105 275,115 280,127 286,138 287,152 284,165 287,173 276,178 264,181 255,188 245,186 236,182 229,184 222,177 228,170 231,160 223,154 215,156 208,148 207,139 204,130 201,120 198,111 189,109 181,106"/>
+                <!-- Berlin (Berlin/BB / rbb) -->
+                <polygon class="de-state tone-d" data-state="be" data-region="Berlin/BB" data-de="Berlin" data-fr="Berlin"
+                  points="234,125 242,121 252,124 256,131 251,137 243,136 235,134 232,129"/>
+                <!-- Sachsen-Anhalt (Mitteldeutschland / MDR) -->
+                <polygon class="de-state tone-d" data-state="st" data-region="Mitteldeutschland" data-de="Sachsen-Anhalt" data-fr="Saxe-Anhalt"
+                  points="181,106 189,109 198,111 201,120 204,130 207,139 208,148 215,156 223,154 231,160 228,170 222,177 213,181 207,190 208,198 210,206 204,211 196,206 188,200 181,194 175,185 166,179 156,174 158,168 155,160 162,152 167,145 168,134 163,126 162,116 173,111"/>
+                <!-- Nordrhein-Westfalen (NRW / WDR) -->
+                <polygon class="de-state tone-c" data-state="nw" data-region="NRW" data-de="Nordrhein-Westfalen" data-fr="Rhénanie-du-Nord-Westphalie"
+                  points="34,130 41,137 51,139 61,136 69,144 76,149 84,142 92,132 103,134 112,140 105,147 109,155 116,162 112,169 118,175 112,182 104,187 97,191 92,199 88,209 81,215 72,216 63,212 56,217 48,226 37,232 28,238 19,236 13,224 7,212 1,201 9,194 9,183 15,172 10,161 18,156 27,147"/>
+                <!-- Hessen (Hessen / hr) -->
+                <polygon class="de-state tone-d" data-state="he" data-region="Hessen" data-de="Hessen" data-fr="Hesse"
+                  points="118,175 124,179 122,188 125,192 129,187 134,181 138,191 142,202 138,212 135,222 140,231 134,239 128,246 118,250 112,257 107,266 109,276 106,281 98,286 91,284 85,280 83,269 82,258 74,257 64,256 68,246 74,238 79,227 81,215 88,209 92,199 97,191 104,187 112,182"/>
+                <!-- Thüringen (Mitteldeutschland / MDR) -->
+                <polygon class="de-state tone-a" data-state="th" data-region="Mitteldeutschland" data-de="Thüringen" data-fr="Thuringe"
+                  points="156,174 166,179 175,185 181,194 188,200 196,206 204,211 212,209 219,214 213,222 205,228 199,236 198,241 189,241 179,239 169,244 159,248 151,243 144,237 140,231 135,222 138,212 142,202 138,191 134,181 141,178 148,176"/>
+                <!-- Sachsen (Mitteldeutschland / MDR) -->
+                <polygon class="de-state tone-c" data-state="sn" data-region="Mitteldeutschland" data-de="Sachsen" data-fr="Saxe"
+                  points="222,177 229,184 236,182 245,186 255,188 264,181 276,178 287,173 295,177 298,187 295,202 291,212 283,210 275,207 268,215 257,221 243,229 228,238 216,246 209,250 203,246 198,241 199,236 205,228 213,222 219,214 212,209 204,211 210,206 208,198 207,190 213,181"/>
+                <!-- Rheinland-Pfalz (Südwest / SWR) -->
+                <polygon class="de-state tone-b" data-state="rp" data-region="Südwest" data-de="Rheinland-Pfalz" data-fr="Rhénanie-Palatinat"
+                  points="19,236 28,238 37,232 48,226 56,217 63,212 72,216 81,215 79,227 74,238 68,246 64,256 74,257 82,258 83,269 85,280 84,293 80,305 76,311 62,308 50,303 43,299 46,292 41,285 35,279 25,281 14,281 19,271 13,264 7,254 8,243"/>
+                <!-- Saarland (Saarland / SR) -->
+                <polygon class="de-state tone-d" data-state="sl" data-region="Saarland" data-de="Saarland" data-fr="Sarre"
+                  points="14,281 25,281 35,279 41,285 46,292 43,299 35,302 25,298 18,290 13,285"/>
+                <!-- Baden-Württemberg (Südwest / SWR) -->
+                <polygon class="de-state tone-a" data-state="bw" data-region="Südwest" data-de="Baden-Württemberg" data-fr="Bade-Wurtemberg"
+                  points="85,280 91,284 98,286 106,281 116,273 127,272 136,280 139,293 142,306 149,317 148,326 141,333 134,344 135,357 136,369 132,377 124,381 114,378 104,375 94,380 80,381 64,383 54,382 49,376 52,361 56,345 64,331 71,319 76,311 80,305 84,293"/>
+                <!-- Bayern (Bayern / BR) -->
+                <polygon class="de-state tone-b" data-state="by" data-region="Bayern" data-de="Bayern" data-fr="Bavière"
+                  points="106,281 109,276 107,266 112,257 118,250 128,246 134,239 140,231 144,237 151,243 159,248 169,244 179,239 189,241 198,241 203,246 209,250 215,261 219,273 227,284 236,294 247,304 256,314 264,322 266,332 252,338 243,346 236,355 242,364 241,373 243,384 236,388 227,380 218,380 204,383 192,385 180,389 168,384 157,389 148,396 141,396 135,387 124,381 132,377 136,369 135,357 134,344 141,333 148,326 149,317 142,306 139,293 136,280 127,272 116,273"/>
+              </g>
+              <!-- Bodensee / Lake Constance -->
+              <polygon class="de-lake" points="100,373 113,376 123,382 116,388 102,382 95,376"/>
+              <!-- Region Broadcast Pins -->
               <g id="map-pins"></g>
               <!-- Dynamically Moving Glowing Beacon Dot -->
-              <g id="map-beacon" class="map-beacon is-nationwide" style="transform:translate(69px, 84px);">
-                <circle class="map-beacon-coverage" cx="0" cy="0" r="24"/>
-                <circle class="map-beacon-pulse" cx="0" cy="0" r="7.5"/>
-                <circle cx="0" cy="0" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.7"/>
+              <g id="map-beacon" class="map-beacon is-nationwide" style="transform:translate(154px, 196px);">
+                <circle class="map-beacon-coverage" cx="0" cy="0" r="54"/>
+                <circle class="map-beacon-pulse" cx="0" cy="0" r="15"/>
+                <circle cx="0" cy="0" r="8.5" fill="#ef4444" stroke="#ffffff" stroke-width="3.2"/>
               </g>
             </svg>
           </div>
@@ -2263,17 +2376,17 @@
       };
 
       const REGION_COORDS = {
-        all:               { x: 69, y: 84,  short: 'DE',  nationwide: true },
-        Bundesweit:        { x: 69, y: 84,  short: 'DE',  nationwide: true },
-        Nord:              { x: 64, y: 30,  short: 'NDR', nationwide: false },
-        Bremen:            { x: 52, y: 38,  short: 'HB',  nationwide: false },
-        'Berlin/BB':       { x: 102, y: 53, short: 'B',   nationwide: false },
-        NRW:               { x: 31, y: 82,  short: 'NRW', nationwide: false },
-        Mitteldeutschland: { x: 88, y: 78,  short: 'MDR', nationwide: false },
-        Hessen:            { x: 54, y: 97,  short: 'HE',  nationwide: false },
-        Saarland:          { x: 29, y: 118, short: 'SL',  nationwide: false },
-        'Südwest':         { x: 47, y: 127, short: 'SW',  nationwide: false },
-        Bayern:            { x: 92, y: 132, short: 'BY',  nationwide: false }
+        all:               { x: 154, y: 196, short: 'DE',  nationwide: true,  states: [] },
+        Bundesweit:        { x: 154, y: 196, short: 'DE',  nationwide: true,  states: [] },
+        Nord:              { x: 136, y: 80,  short: 'NDR', nationwide: false, states: ['sh', 'hh', 'mv', 'ni'] },
+        Bremen:            { x: 96,  y: 100, short: 'HB',  nationwide: false, states: ['hb'] },
+        'Berlin/BB':       { x: 244, y: 129, short: 'B',   nationwide: false, states: ['be', 'bb'] },
+        NRW:               { x: 56,  y: 178, short: 'NRW', nationwide: false, states: ['nw'] },
+        Mitteldeutschland: { x: 204, y: 200, short: 'MDR', nationwide: false, states: ['st', 'th', 'sn'] },
+        Hessen:            { x: 105, y: 230, short: 'HE',  nationwide: false, states: ['he'] },
+        Saarland:          { x: 29,  y: 289, short: 'SL',  nationwide: false, states: ['sl'] },
+        'Südwest':         { x: 94,  y: 315, short: 'SW',  nationwide: false, states: ['bw', 'rp'] },
+        Bayern:            { x: 196, y: 326, short: 'BY',  nationwide: false, states: ['by'] }
       };
 
       let regionMapOpen = false;
@@ -2768,7 +2881,7 @@
         ];
       }
 
-      function moveMapBeacon(regionVal) {
+      function moveMapBeacon(regionVal, customLabel) {
         focusedMapRegion = regionVal || 'all';
         const coord = resolveRegionCoord(focusedMapRegion);
         const beacon = document.getElementById('map-beacon');
@@ -2778,8 +2891,17 @@
         }
         const activeLabelEl = document.getElementById('map-active-label');
         if (activeLabelEl) {
-          activeLabelEl.textContent = focusedMapRegion === 'all' ? t().allRegions : focusedMapRegion;
+          activeLabelEl.textContent = customLabel || (focusedMapRegion === 'all' ? t().allRegions : focusedMapRegion);
         }
+        // Highlight the exact Bundesländer covered by this broadcast region
+        const activeStates = coord.states || [];
+        const hasSpecificStates = activeStates.length > 0;
+        document.querySelectorAll('#de-states-layer .de-state').forEach(stEl => {
+          const code = stEl.dataset.state;
+          const match = hasSpecificStates && activeStates.includes(code);
+          stEl.classList.toggle('is-highlighted', match);
+          stEl.classList.toggle('is-dimmed', hasSpecificStates && !match);
+        });
         document.querySelectorAll('#region-map-list .region-map-item').forEach(btn => {
           btn.classList.toggle('is-focused', btn.dataset.region === focusedMapRegion);
         });
@@ -2818,8 +2940,8 @@
           seenCoords.add(key);
           return `
             <g class="map-pin ${it.value === selectedVal ? 'is-active' : ''}" data-region="${escapeHtml(it.value)}">
-              <circle cx="${c.x}" cy="${c.y}" r="3.1"/>
-              <text x="${c.x}" y="${c.y - 5.2}">${escapeHtml(c.short || it.value.slice(0, 3).toUpperCase())}</text>
+              <circle cx="${c.x}" cy="${c.y}" r="4.6"/>
+              <text x="${c.x}" y="${c.y - 8}">${escapeHtml(c.short || it.value.slice(0, 3).toUpperCase())}</text>
               <title>${escapeHtml(it.label)} (${it.count})</title>
             </g>
           `;
@@ -3304,6 +3426,21 @@
       const regionMapListEl = document.getElementById('region-map-list');
       const germanyMapStageEl = document.getElementById('germany-map-stage');
       const mapPinsEl = document.getElementById('map-pins');
+      const deStatesLayerEl = document.getElementById('de-states-layer');
+
+      if (deStatesLayerEl) {
+        deStatesLayerEl.addEventListener('mouseover', (e) => {
+          const stEl = e.target.closest('.de-state');
+          if (!stEl || !stEl.dataset.region) return;
+          const stateName = state.lang === 'fr' ? (stEl.dataset.fr || stEl.dataset.de) : stEl.dataset.de;
+          moveMapBeacon(stEl.dataset.region, `${stateName} (${stEl.dataset.region})`);
+        });
+        deStatesLayerEl.addEventListener('click', (e) => {
+          const stEl = e.target.closest('.de-state');
+          if (!stEl || !stEl.dataset.region) return;
+          selectRegionFromMap(stEl.dataset.region);
+        });
+      }
 
       if (regionMapListEl) {
         // Dynamically move Germany map dot as user scrolls through regions
