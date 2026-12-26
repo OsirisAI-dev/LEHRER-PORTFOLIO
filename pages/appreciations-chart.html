@@ -71,7 +71,21 @@
       display: flex;
       flex-direction: column;
       transition: background-color var(--transition), color var(--transition);
-      overflow-x: hidden;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--panel-border) transparent;
+    }
+
+    body::-webkit-scrollbar,
+    .modal-body::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    body::-webkit-scrollbar-thumb,
+    .modal-body::-webkit-scrollbar-thumb {
+      background: var(--panel-border);
+      border-radius: 999px;
     }
 
     body::before {
@@ -445,6 +459,76 @@
       box-shadow: 0 0 0 3px var(--glow-color);
     }
     .grade-num-field { width: 104px; height: 40px; text-align: center; font-size: 1.15rem; }
+
+    .mobile-wheel-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--panel-border);
+      background: var(--input-bg);
+    }
+    @media (min-width: 760px) {
+      .mobile-wheel-box { display: none; }
+    }
+    @media (max-width: 420px) {
+      .knob-stage { width: 194px; height: 194px; }
+      .knob-dial { width: 126px; height: 126px; }
+      .knob-value { font-size: 1.62rem; }
+      .knob-max { font-size: 0.65rem; }
+      .knob-pct { font-size: 0.68rem; }
+      .knob-indicator { top: 8px; height: 16px; }
+      .tuner-panel { padding: 12px; gap: 10px; }
+    }
+    .mobile-wheel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+    .mobile-wheel-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f97316 35%, #eab308 50%, #22c55e 75%, #22d3ee 90%, #a855f7 100%);
+      outline: none;
+      touch-action: pan-y;
+      cursor: pointer;
+    }
+    .mobile-wheel-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--panel-solid);
+      border: 3px solid var(--tier-color, var(--accent-cyan));
+      box-shadow: 0 0 10px var(--glow-color), 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+    .mobile-wheel-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--panel-solid);
+      border: 3px solid var(--tier-color, var(--accent-cyan));
+      box-shadow: 0 0 10px var(--glow-color), 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+    .mobile-wheel-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
 
     .btn-primary {
       display: inline-flex;
@@ -839,6 +923,21 @@
         <button id="stepUpBtn" type="button" class="btn-outline btn-square" aria-label="Increase grade">+</button>
       </div>
 
+      <div class="mobile-wheel-box">
+        <div class="mobile-wheel-head">
+          <span id="mobileWheelTag">// CURSEUR HORIZONTAL</span>
+          <span id="mobileWheelValue" style="color:var(--tier-color, var(--accent-cyan));font-weight:700;">14.00 / 20</span>
+        </div>
+        <input id="mobileScrollWheel" class="mobile-wheel-slider" type="range" min="0" max="20" step="1" value="14" aria-label="Horizontal grade scroll wheel" />
+        <div class="mobile-wheel-ticks" aria-hidden="true">
+          <span id="wheelTick0">0</span>
+          <span id="wheelTick25">5</span>
+          <span id="wheelTick50">10</span>
+          <span id="wheelTick75">15</span>
+          <span id="wheelTick100">20</span>
+        </div>
+      </div>
+
       <div class="control-box">
         <div class="row-between">
           <span id="conventionTag" class="font-mono-hud" style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.06em;">// CONVENTION INTERNATIONALE</span>
@@ -1030,6 +1129,15 @@
         return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
           return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
         });
+      }
+
+      function safeHexColor(color) {
+        const s = String(color || '').trim();
+        return /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : '#22d3ee';
+      }
+
+      function hasOwn(obj, key) {
+        return Boolean(obj) && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key);
       }
 
       const PLAIN_GLOSSARY = {
@@ -1496,9 +1604,10 @@
         }
       };
 
-      function clampRange(val) {
+      function clampRange(val, fallback = 20) {
+        if (val === '' || val === null || val === undefined) return fallback;
         const num = parseFloat(val);
-        if (!Number.isFinite(num)) return 20;
+        if (!Number.isFinite(num)) return fallback;
         return Math.max(10, Math.min(100, Math.round(num)));
       }
 
@@ -1533,13 +1642,14 @@
       function loadState() {
         const overrides = parseQueryOverrides();
         try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-          const maxScale = clampRange(saved.maxScale);
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          const saved = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+          const maxScale = clampRange(saved.maxScale, 20);
           const grade = typeof saved.grade === 'number' && Number.isFinite(saved.grade)
             ? Math.max(0, Math.min(maxScale, saved.grade))
             : Number((maxScale * 0.7).toFixed(2));
-          const convention = CONVENTION_PROFILES[saved.convention] ? saved.convention : 'fr_intl';
-          const uiLang = overrides.lang || (UI_I18N[saved.uiLang] ? saved.uiLang : detectSystemLang());
+          const convention = hasOwn(CONVENTION_PROFILES, saved.convention) ? saved.convention : 'fr_intl';
+          const uiLang = overrides.lang || (hasOwn(UI_I18N, saved.uiLang) ? saved.uiLang : detectSystemLang());
           const theme = overrides.theme || (saved.theme === 'light' ? 'light' : 'dark');
           return {
             grade,
@@ -1633,7 +1743,15 @@
         printFootnote: document.getElementById('printFootnote'),
         printFooter: document.getElementById('printFooter'),
         acronymLegendTitle: document.getElementById('acronymLegendTitle'),
-        acronymGrid: document.getElementById('acronymGrid')
+        acronymGrid: document.getElementById('acronymGrid'),
+        mobileScrollWheel: document.getElementById('mobileScrollWheel'),
+        mobileWheelValue: document.getElementById('mobileWheelValue'),
+        mobileWheelTag: document.getElementById('mobileWheelTag'),
+        wheelTick0: document.getElementById('wheelTick0'),
+        wheelTick25: document.getElementById('wheelTick25'),
+        wheelTick50: document.getElementById('wheelTick50'),
+        wheelTick75: document.getElementById('wheelTick75'),
+        wheelTick100: document.getElementById('wheelTick100')
       };
 
       const initial = loadState();
@@ -1778,6 +1896,20 @@
         els.gradeInput.value = fineEnabled ? formatted : String(Math.round(currentGrade));
         els.gradeInput.step = String(getActiveStep());
 
+        if (els.mobileScrollWheel) {
+          els.mobileScrollWheel.max = String(currentMax);
+          els.mobileScrollWheel.step = String(getActiveStep());
+          els.mobileScrollWheel.value = String(currentGrade);
+          els.mobileWheelValue.textContent = `${formatted} / ${currentMax}`;
+          els.mobileWheelTag.textContent = uiLang === 'de' ? '// HORIZONTALER REGLER' : (uiLang === 'en' ? '// HORIZONTAL WHEEL' : '// CURSEUR HORIZONTAL');
+          const fmtTick = (v) => Number.isInteger(v) ? String(v) : v.toFixed(1);
+          els.wheelTick0.textContent = '0';
+          els.wheelTick25.textContent = fmtTick(currentMax * 0.25);
+          els.wheelTick50.textContent = fmtTick(currentMax * 0.5);
+          els.wheelTick75.textContent = fmtTick(currentMax * 0.75);
+          els.wheelTick100.textContent = String(currentMax);
+        }
+
         els.headerSubtitle.textContent = ui.subtitle(maxFormatted, profile.shortLabel);
         els.footerLabel.textContent = ui.footer(currentMax);
         els.activeRangeTag.textContent = `/ ${currentMax}`;
@@ -1825,7 +1957,7 @@
       }
 
       function setMaxScale(nextMax) {
-        const clampedMax = clampRange(nextMax);
+        const clampedMax = clampRange(nextMax, currentMax);
         const ratio = currentMax > 0 ? currentGrade / currentMax : 0;
         currentMax = clampedMax;
         currentGrade = snapGrade(ratio * currentMax);
@@ -1847,9 +1979,12 @@
       function buildTableHTML(lang, forPrint = false) {
         const profile = getProfile();
         const activeTier = getTier(currentGrade);
-        const dot = (color) => forPrint
-          ? `<span class="print-badge" style="background:${color};"></span>`
-          : `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${color};margin-right:6px;"></span>`;
+        const dot = (color) => {
+          const safeColor = safeHexColor(color);
+          return forPrint
+            ? `<span class="print-badge" style="background:${safeColor};"></span>`
+            : `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${safeColor};margin-right:6px;"></span>`;
+        };
 
         if (lang === 'all') {
           return {
@@ -1899,8 +2034,9 @@
 
       function renderPreviewTable() {
         const profile = getProfile();
-        const meta = TABLE_META[selectedTableLang];
-        const { head, body } = buildTableHTML(selectedTableLang, false);
+        const safeLang = hasOwn(TABLE_META, selectedTableLang) ? selectedTableLang : 'all';
+        const meta = TABLE_META[safeLang];
+        const { head, body } = buildTableHTML(safeLang, false);
         els.modalTitle.textContent = meta.title;
         els.modalSubtitle.textContent = meta.subtitle(currentMax, profile.shortLabel);
         els.modalPrintBtn.querySelector('span').textContent = meta.printBtn;
@@ -1972,8 +2108,17 @@
 
       els.knobStage.addEventListener('wheel', (e) => {
         e.preventDefault();
-        setGrade(currentGrade + (e.deltaY < 0 ? getActiveStep() : -getActiveStep()));
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? -e.deltaY : e.deltaX;
+        if (delta === 0) return;
+        setGrade(currentGrade + (delta > 0 ? getActiveStep() : -getActiveStep()));
       }, { passive: false });
+
+      if (els.mobileScrollWheel) {
+        els.mobileScrollWheel.addEventListener('input', (e) => {
+          const parsed = parseFloat(e.target.value);
+          if (Number.isFinite(parsed)) setGrade(parsed);
+        });
+      }
 
       els.knobDial.addEventListener('keydown', (e) => {
         const step = getActiveStep();
@@ -2031,7 +2176,9 @@
       });
 
       els.modalLangSelect.addEventListener('change', (e) => {
-        selectedTableLang = e.target.value;
+        const nextLang = e.target.value;
+        if (!hasOwn(TABLE_META, nextLang)) return;
+        selectedTableLang = nextLang;
         renderPreviewTable();
       });
 
@@ -2061,6 +2208,7 @@
 
       window.addEventListener('message', (ev) => {
         if (!isTrustedOrigin(ev.origin)) return;
+        if (window.parent !== window && ev.source !== window.parent) return;
         const data = ev.data;
         if (!data || data.type !== 'OSIRIS_APPRECIATIONS_SYNC') return;
         if (data.theme === 'light' || data.theme === 'dark') {

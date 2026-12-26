@@ -1362,6 +1362,12 @@
             .lists-section { flex-direction: column; }
             .list-card { min-width: 0; }
             .modal-content { padding: 16px; width: 94%; }
+            .appreciations-modal-content {
+                padding: 0;
+                width: 96%;
+                height: 92dvh;
+                max-height: 92dvh;
+            }
             .add-subject-btn { width: 100%; }
             .evaluations-section { padding: 14px; }
             .evaluations-header-row { gap: 6px 10px; margin-bottom: 12px; }
@@ -2250,7 +2256,7 @@
                 <button class="modal-close-btn appreciations-modal-close" type="button" onclick="closeAppreciationsModal()" aria-label="Fermer">&times;</button>
             </div>
             <div class="modal-body appreciations-modal-body">
-                <iframe id="appreciationsFrame" class="appreciations-iframe" title="Appreciations Chart" loading="lazy"></iframe>
+                <iframe id="appreciationsFrame" class="appreciations-iframe" title="Appreciations Chart" loading="lazy" referrerpolicy="no-referrer"></iframe>
             </div>
         </div>
     </div>
