@@ -145,18 +145,45 @@
 
     .main-grid {
       flex: 1;
-      padding: 10px 14px 16px;
+      padding: 8px 14px 14px;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 16px;
+      gap: 14px;
       align-items: start;
     }
 
-    @media (min-width: 960px) {
-      .container { padding: 0 22px; }
-      .app-header { padding: 16px 22px 10px; }
-      .main-grid { padding: 10px 22px 18px; grid-template-columns: 5fr 7fr; gap: 18px; }
-      .app-title { font-size: 1.38rem; }
+    @media (min-width: 760px) {
+      .container { padding: 0 20px; }
+      .app-header { padding: 10px 20px 4px; }
+      .main-grid {
+        padding: 4px 20px 10px;
+        grid-template-columns: minmax(310px, 4.3fr) minmax(0, 7.7fr);
+        gap: 14px;
+      }
+      .app-title { font-size: 1.28rem; }
+      .tuner-panel {
+        padding: 10px 14px;
+        gap: 8px;
+        position: sticky;
+        top: 6px;
+      }
+      .knob-stage { width: 194px; height: 194px; }
+      .knob-dial { width: 126px; height: 126px; }
+      .knob-value { font-size: 1.62rem; }
+      .knob-max { font-size: 0.65rem; }
+      .knob-pct { font-size: 0.68rem; }
+      .knob-indicator { top: 8px; height: 16px; }
+      .grade-num-field { width: 92px; height: 34px; font-size: 1.02rem; }
+      .btn-square { width: 34px; height: 34px; font-size: 1.02rem; }
+      .control-box { padding: 7px 10px; gap: 5px; }
+      .conv-hint { font-size: 0.67rem; line-height: 1.3; }
+      .cards-col { gap: 8px; }
+      .equiv-strip { padding: 8px 12px; gap: 6px; }
+      .equiv-plain-note { padding-top: 5px; font-size: 0.74rem; line-height: 1.38; }
+      .lang-card { padding: 9px 14px; gap: 3px; }
+      .lang-label { font-size: 1.1rem; }
+      .lang-remark { font-size: 0.8rem; line-height: 1.36; }
+      .hint-bar { padding: 7px 12px; }
     }
 
     .cyber-panel {
@@ -465,9 +492,26 @@
     .equiv-strip {
       padding: 10px 14px;
       display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .equiv-pills-row {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 10px;
+      gap: 6px 8px;
+    }
+    .equiv-plain-note {
+      padding-top: 7px;
+      border-top: 1px dashed var(--panel-border);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+    .equiv-plain-note strong {
+      color: var(--accent-cyan);
+      font-weight: 700;
     }
     .equiv-pill {
       display: inline-flex;
@@ -942,6 +986,133 @@
         return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
           return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
         });
+      }
+
+      const PLAIN_GLOSSARY = {
+        fr: {
+          prefix: 'En clair',
+          passBadge: 'Seuil validé',
+          failBadge: 'Sous le seuil',
+          deNotes: { '1': 'Note 1 « Très bien »', '2': 'Note 2 « Bien »', '3': 'Note 3 « Assez bien »', '4': 'Note 4 « Passable »', '5': 'Note 5 « Insuffisant »', '6': 'Note 6 « Très insuffisant »' },
+          deSuffix: 'échelle inversée 1 = max à 6 = nul ; pts sur 15 au lycée',
+          deLabel: 'Allemagne',
+          frText: (val) => `France : ${val} (sur 20)`,
+          ectsMap: { 'A+': 'excellence européenne', 'A': 'top ~10 % européen', 'B': 'très bien en Europe', 'C': 'bon niveau européen', 'E / D': 'validation minimale UE', 'E': 'juste suffisant UE', 'D / C': 'correct à satisfaisant UE', 'C / B': 'satisfaisant à très bien UE', 'FX': 'rattrapage requis (< 50 %)', 'FX / F': 'rattrapage ou échec', 'F': 'non validé UE' },
+          ectsFallback: 'grade universitaire UE',
+          usRules: [
+            ['B+ / A', '3.3–4.0 GPA, très bien à excellent'],
+            ['A', '4.0 GPA, excellent'],
+            ['C / B', '2.0–3.0 GPA, moyen à bon'],
+            ['C+ / B-', '2.5 GPA, niveau solide'],
+            ['B', '3.0–3.3 GPA, bon niveau'],
+            ['C', '2.0 GPA, niveau moyen'],
+            ['F / D', 'entre échec US (< 60 %) et minimum D'],
+            ['D', '1.0 GPA, minimum US ≥ 60 %']
+          ],
+          usFail: 'échec US < 60 %',
+          usLabel: 'USA',
+          ukRules: [
+            ['Fail / 3rd', 'échec ou validation minimale ≥ 40 %'],
+            ['Fail–2:2', 'de l’échec au niveau moyen-bas'],
+            ['Distinction', 'mention d’excellence britannique'],
+            ['1st', 'First-Class ≥ 70 %, mention max britannique'],
+            ['2:1', 'Upper Second 60–69 %, solide mention'],
+            ['2:2', 'Lower Second 50–59 %, niveau correct'],
+            ['3rd', 'Third Class, validation minimale ≥ 40 %']
+          ],
+          ukFail: 'échec britannique',
+          ukLabel: 'UK'
+        },
+        de: {
+          prefix: 'Einfach erklärt',
+          passBadge: 'Bestanden',
+          failBadge: 'Nicht bestanden',
+          deNotes: { '1': 'Note 1 „Sehr gut“', '2': 'Note 2 „Gut“', '3': 'Note 3 „Befriedigend“', '4': 'Note 4 „Ausreichend“', '5': 'Note 5 „Mangelhaft“', '6': 'Note 6 „Ungenügend“' },
+          deSuffix: '1 = Bestnote bis 6 = ungenügend; 0–15 Oberstufen-Pkt.',
+          deLabel: 'DE KMK',
+          frText: (val) => `FR: ${val} (von 20 Punkten)`,
+          ectsMap: { 'A+': 'Spitzenrang Europa', 'A': 'Top ~10 % Europa', 'B': 'sehr gut in Europa', 'C': 'guter Durchschnitt EU', 'E / D': 'knapp bestanden EU', 'E': 'Mindestleistung EU', 'D / C': 'ausreichend bis befriedigend EU', 'C / B': 'solide bis sehr gut EU', 'FX': 'Nachprüfung nötig', 'FX / F': 'nicht bestanden / Nachprüfung', 'F': 'durchgefallen EU' },
+          ectsFallback: 'EU-Univergleich',
+          usRules: [
+            ['B+ / A', '3.3–4.0 GPA, gut bis sehr gut'],
+            ['A', '4.0 GPA, sehr gut'],
+            ['C / B', '2.0–3.0 GPA, befriedigend bis gut'],
+            ['C+ / B-', '2.5 GPA, solide Leistung'],
+            ['B', '3.0+ GPA, gut'],
+            ['C', '2.0 GPA, befriedigend'],
+            ['F / D', 'Übergang Nichtbestanden (< 60 %) zu D'],
+            ['D', '1.0 GPA, US-Minimum ≥ 60 %']
+          ],
+          usFail: 'US-Durchfallgrenze < 60 %',
+          usLabel: 'US',
+          ukRules: [
+            ['Fail / 3rd', 'nicht bzw. knapp bestanden ≥ 40 %'],
+            ['Fail–2:2', 'von Nichtbestanden bis Lower Second'],
+            ['Distinction', 'britische Auszeichnung'],
+            ['1st', 'First Class ≥ 70 %, britische Bestnote'],
+            ['2:1', 'Upper Second 60–69 %, gut'],
+            ['2:2', 'Lower Second 50–59 %, solide'],
+            ['3rd', 'Third Class, knapp bestanden ≥ 40 %']
+          ],
+          ukFail: 'nicht bestanden UK',
+          ukLabel: 'UK'
+        },
+        en: {
+          prefix: 'In plain terms',
+          passBadge: 'Passing',
+          failBadge: 'Below pass',
+          deNotes: { '1': 'Grade 1 "Sehr gut"', '2': 'Grade 2 "Gut"', '3': 'Grade 3 "Befriedigend"', '4': 'Grade 4 "Ausreichend"', '5': 'Grade 5 "Mangelhaft"', '6': 'Grade 6 "Ungenügend"' },
+          deSuffix: '1 = best down to 6 = fail; /15 upper-secondary pts',
+          deLabel: 'DE KMK',
+          frText: (val) => `FR: ${val} (out of 20)`,
+          ectsMap: { 'A+': 'top EU distinction', 'A': 'top ~10% EU', 'B': 'upper EU tier', 'C': 'solid EU average', 'E / D': 'minimum EU pass', 'E': 'borderline EU pass', 'D / C': 'fair to satisfactory EU', 'C / B': 'satisfactory to very good EU', 'FX': 'resit required (< 50%)', 'FX / F': 'resit or fail', 'F': 'EU fail' },
+          ectsFallback: 'EU university grade',
+          usRules: [
+            ['B+ / A', '3.3–4.0 GPA, high good to excellent'],
+            ['A', '4.0 GPA, top marks'],
+            ['C / B', '2.0–3.0 GPA, solid to good'],
+            ['C+ / B-', '2.5 GPA, solid progress'],
+            ['B', '3.0+ GPA, above average'],
+            ['C', '2.0 GPA, average'],
+            ['F / D', 'borderline US fail (< 60%) to pass D'],
+            ['D', '1.0 GPA, US min pass ≥ 60%']
+          ],
+          usFail: 'US fail < 60%',
+          usLabel: 'US',
+          ukRules: [
+            ['Fail / 3rd', 'fail or bare minimum pass ≥ 40%'],
+            ['Fail–2:2', 'spans Fail through Lower Second'],
+            ['Distinction', 'top UK honours distinction'],
+            ['1st', 'First-Class Honours ≥ 70%'],
+            ['2:1', 'Upper Second 60–69%'],
+            ['2:2', 'Lower Second 50–59%'],
+            ['3rd', 'Third Class min pass ≥ 40%']
+          ],
+          ukFail: 'UK fail',
+          ukLabel: 'UK'
+        }
+      };
+
+      function matchPlainRule(val, rules, fallback) {
+        const hit = rules.find(([token]) => val.includes(token));
+        return hit ? hit[1] : fallback;
+      }
+
+      function buildPlainEquivExplanation(tier, ratioPct, profile, lang) {
+        const g = PLAIN_GLOSSARY[lang] || PLAIN_GLOSSARY.en;
+        const eq = tier.equiv;
+        const status = ratioPct >= profile.passPct ? g.passBadge : g.failBadge;
+        const localVerdict = (tier[lang] && tier[lang].label) ? tier[lang].label : tier.en.label;
+        const deMatch = String(eq.de).match(/^\s*(?:Note\s+)?([1-6])/);
+        const deMeaning = (deMatch && g.deNotes[deMatch[1]]) ? `${g.deNotes[deMatch[1]]}, ` : '';
+        const dePart = `${g.deLabel} : ${eq.de} (${deMeaning}${g.deSuffix})`;
+        const ectsPart = `ECTS ${eq.ects} (${g.ectsMap[eq.ects] || g.ectsFallback})`;
+        const usPart = `${g.usLabel} : ${eq.us} (${matchPlainRule(eq.us, g.usRules, g.usFail)})`;
+        const ukPart = `${g.ukLabel} : ${eq.uk} (${matchPlainRule(eq.uk, g.ukRules, g.ukFail)})`;
+        return {
+          lead: `${g.prefix} (${status} · ${localVerdict}) :`,
+          body: `${g.frText(eq.fr)} · ${dePart} · ${ectsPart} · ${usPart} · ${ukPart}.`
+        };
       }
 
       const CONVENTION_PROFILES = {
@@ -1539,12 +1710,16 @@
         els.rangeLabel.textContent = `${ui.rangePrefix} ${bounds.label}`;
 
         const eq = tier.equiv;
+        const plain = buildPlainEquivExplanation(tier, ratio * 100, profile, uiLang);
         els.equivStrip.innerHTML =
-          `<span class="equiv-pill"><span>FR</span><strong>${escapeHtml(eq.fr)}</strong></span>` +
-          `<span class="equiv-pill"><span>DE KMK</span><strong>${escapeHtml(eq.de)}</strong></span>` +
-          `<span class="equiv-pill"><span>ECTS</span><strong>${escapeHtml(eq.ects)}</strong></span>` +
-          `<span class="equiv-pill"><span>US</span><strong>${escapeHtml(eq.us)}</strong></span>` +
-          `<span class="equiv-pill"><span>UK</span><strong>${escapeHtml(eq.uk)}</strong></span>`;
+          `<div class="equiv-pills-row">` +
+            `<span class="equiv-pill"><span>FR</span><strong>${escapeHtml(eq.fr)}</strong></span>` +
+            `<span class="equiv-pill"><span>DE KMK</span><strong>${escapeHtml(eq.de)}</strong></span>` +
+            `<span class="equiv-pill"><span>ECTS</span><strong>${escapeHtml(eq.ects)}</strong></span>` +
+            `<span class="equiv-pill"><span>US</span><strong>${escapeHtml(eq.us)}</strong></span>` +
+            `<span class="equiv-pill"><span>UK</span><strong>${escapeHtml(eq.uk)}</strong></span>` +
+          `</div>` +
+          `<div class="equiv-plain-note"><strong>${escapeHtml(plain.lead)}</strong> ${escapeHtml(plain.body)}</div>`;
 
         els.labelDE.textContent = tier.de.label;
         els.remarkDE.textContent = tier.de.remark;
