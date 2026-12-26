@@ -1,7 +1,7 @@
 {
   "name": "OSIRIS Lehrer-Portfolio",
   "short_name": "OSIRIS",
-  "description": "Offline-f\u00e4hige Lehrerplattform f\u00fcr KI-Testkgenerator, W\u00f6rterb\u00fccher, Wiki und Bibliothek",
+  "description": "Offline-f\u00e4hige Lehrerplattform f\u00fcr KI-Testgenerator, W\u00f6rterb\u00fccher, Wiki und Bibliothek",
   "start_url": "./pages/home.html",
   "scope": "./",
   "display": "standalone",

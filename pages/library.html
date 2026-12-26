@@ -1036,9 +1036,9 @@
 
   function fallbackOpenUrl(url) {
     if (appState.openMode === 'newtab') {
-      window.open(url, '_blank');
+      window.open(url, '_blank', 'noopener,noreferrer');
     } else {
-      window.open(url, 'osirisReader', 'width=820,height=1040');
+      window.open(url, 'osirisReader', 'width=820,height=1040,noopener,noreferrer');
     }
   }
 

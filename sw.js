@@ -18,7 +18,7 @@
  * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
  */
 
-const CACHE_VERSION = 'v54';
+const CACHE_VERSION = 'v55';
 const CACHE_NAME    = `osiris-pwa-${CACHE_VERSION}`;
 
 const AI_HOSTNAMES = [
@@ -95,6 +95,7 @@ const PRECACHE_URLS = [
   './js/core/portfolio-ocr.js',
   './js/core/cahier-sync.js',
   './js/core/osiris-core.js',
+  './js/core/osiris-sync.js',
   './js/core/osiris-pdf-optimizer.js',
   './js/core/osiris-educore.js',
   './js/core/class-roster.js',
@@ -106,6 +107,9 @@ const PRECACHE_URLS = [
   './lib/chart/v4.5.1/chart.umd.min.js',
   './lib/qrcode/qrcode.min.js',
   './lib/qrcode/jsQR.min.js',
+  './lib/peerjs/peerjs.min.js',
+  './lib/tesseract/v5/tesseract.min.js',
+  './lib/tesseract/v5/worker.min.js',
   './lib/sqljs/v1.10.3/sql-wasm.js',
   './lib/sqljs/v1.10.3/sql-wasm.wasm',
   './lib/htmldocx/v1/html-docx.js',
@@ -184,6 +188,7 @@ self.addEventListener('fetch', (event) => {
 
   if (
     url.pathname.includes('/assets/')      ||
+    url.pathname.includes('/data/covers/') ||
     url.pathname.includes('/lib/')         ||
     url.pathname.includes('/fonts/')       ||
     url.pathname.includes('/icons/')       ||
@@ -200,8 +205,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('/shelves/')    ||
     url.pathname === '/'                  ||
     url.pathname.endsWith('/index.html')  ||
-    url.pathname.endsWith('/offline.html')||
-    url.pathname.endsWith('/manifest.json')
+    url.pathname.endsWith('/offline.html')
   ) {
     event.respondWith(staleWhileRevalidate(event));
     return;

@@ -1938,9 +1938,9 @@
 
   function openUrlWithMode(url) {
     if (currentOpenMode === 'popup') {
-      window.open(url, 'osirisReader', 'width=820,height=1040');
+      window.open(url, 'osirisReader', 'width=820,height=1040,noopener,noreferrer');
     } else {
-      window.open(url, '_blank');
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -1996,7 +1996,7 @@
       var safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(book.link) : (book.link && /^https?:\/\//i.test(book.link.trim()) ? book.link.trim() : '');
       if (safeUrl) {
         if (currentOpenMode === 'popup') {
-          window.open(safeUrl, 'osirisReader', 'width=820,height=1040');
+          window.open(safeUrl, 'osirisReader', 'width=820,height=1040,noopener,noreferrer');
         } else {
           window.open(safeUrl, '_blank', 'noopener,noreferrer');
         }
@@ -2017,7 +2017,7 @@
       var safeUrl = (window.OsirisCore && OsirisCore.safeBookUrl) ? OsirisCore.safeBookUrl(book.link) : (book.link && /^https?:\/\//i.test(book.link.trim()) ? book.link.trim() : '');
       if (safeUrl) {
         if (currentOpenMode === 'popup') {
-          window.open(safeUrl, 'osirisReader', 'width=820,height=1040');
+          window.open(safeUrl, 'osirisReader', 'width=820,height=1040,noopener,noreferrer');
         } else {
           window.open(safeUrl, '_blank', 'noopener,noreferrer');
         }
